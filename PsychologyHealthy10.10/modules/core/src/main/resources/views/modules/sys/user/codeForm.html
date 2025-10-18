@@ -1,0 +1,516 @@
+<% layout('/layouts/default.html', {title: '密码管理', libs: ['validate','dataGrid']}){ %>
+<style>
+    input {
+        background-color: transparent;
+    }
+
+    xm-select {
+        background-color: transparent;
+        position: relative;
+        border: 1px solid #353535;
+        border-radius: 2px;
+        display: block;
+        width: 100%;
+        cursor: pointer;
+        outline: none;
+    }
+
+    .wrapper {
+        height: 100%;
+        position: relative;
+        overflow-x: hidden;
+        overflow-y: hidden;
+    }
+      /*单选按钮css*/
+    .radio-input:checked {
+        background-color: #007bff; /* 设置选中后的背景颜色 */
+        border-color: #ffffff; /* 设置选中后的边框颜色 */
+    }
+</style>
+<div class="main-content" style="height: 100vh">
+    <div class="box box-main">
+        <div class="box-header with-border">
+            <div class="box-title">
+                <i class="fa icon-people"></i> ${text(empUser.isNewRecord ? '新增用户' : op == 'auth' ? '用户分配角色' : '编辑用户')}
+            </div>
+            <div class="box-tools pull-right hide">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+            </div>
+        </div>
+        <#form:form id="inputForm" model="${empUser}" action="${ctx}/sys/empUser/savePro" method="post" class="form-horizontal">
+        <#form:hidden name="op" value="${op}"/>
+        <#form:hidden name="userType" value="employee"/>
+        <#form:hidden path="userCode"/>
+        <div class="box-body">
+            <% if(op=='auth'){ %><br/><% } %>
+            <% if(op == 'add' || op == 'auth' || op == 'edit') { %>
+            <div class="form-unit">${text('基本信息')}</div>
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="form-group">
+                        <label class="control-label col-sm-4" title="">
+                            <span class="required hide">*</span> ${text('责任权限')}：<i class="fa icon-question hide"></i></label>
+                        <div class="col-sm-8">
+                            <#form:treeselect id="company" title="${text('部别选择')}"
+                            path="employee.company.companyCode" labelPath="employee.company.companyName"
+                            url="${ctx}/sys/company/treeData?ctrlPermi=${ctrlPermi}"
+                            class="required" btnClass="" allowClear="true" canSelectRoot="true" canSelectParent="true"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6">
+                    <div class="form-group">
+                        <label class="control-label col-sm-4" title="">
+                            <span class="required ">*</span> ${text('责任人')}：<i class="fa icon-question hide"></i></label>
+                        <div class="col-sm-8">
+                            <#form:input path="userName" maxlength="32" readonly="${op=='auth'}" class="form-control required "/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="form-group">
+                        <label class="control-label col-sm-4" title="">
+                            <span class="required ">*</span> ${text('登录账号')}：<i class="fa icon-question hide"></i></label>
+                        <div class="col-sm-8">
+                            <#form:hidden name="oldLoginCode" value="${empUser.loginCode}"/>
+                            <#form:input path="loginCode" minlength="4" maxlength="20" readonly="${op=='auth'}"
+                            class="form-control required userName"
+                            remote="${ctx}/sys/user/checkLoginCode?oldLoginCode=${empUser.loginCode}"
+                            data-msg-remote="${text('登录账号已存在')}"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6">
+                    <div class="form-group">
+                        <label class="control-label col-sm-4" title="">
+                            <span class="required hide">*</span> ${text('登录密码')}：<i class="fa icon-question hide"></i></label>
+                        <div class="col-sm-8">
+                            <div class="input-group">
+                                <#form:input path="employee.remarks" maxlength="100" class="form-control password" placeholder="${text('123456')}" />
+                                <span class="input-group-addon"><i class="fa fa-fw  fa-asterisk"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="form-group">
+                        <label class="control-label col-sm-4" title="">
+                            <span class="required hide">*</span> ${text('手机号码')}：<i class="fa icon-question hide"></i></label>
+                        <div class="col-sm-8">
+                            <div class="input-group">
+                                <#form:input path="mobile" maxlength="100" class="form-control mobile"/>
+                                <span class="input-group-addon"><i  class="fa fa-fw fa-phone"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% } %>
+            <% if(op == 'add' || op == 'edit') { %>
+            <div class="row" style="display: none">
+                <div class="col-xs-6">
+                    <div class="form-group">
+                        <label class="control-label col-sm-4" title="">
+                            <span class="required hide">*</span> ${text('真的登陆密码')}：<i class="fa icon-question hide"></i></label>
+                        <div class="col-sm-8">
+                            <div class="input-group">
+                                <#form:input path="password" maxlength="100" class="form-control password"/>
+                                <span class="input-group-addon"><i class="fa fa-fw  fa-asterisk"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="display: none">
+                <div class="col-xs-6">
+                    <div class="form-group">
+                        <label class="control-label col-sm-4" title="">
+                            <span class="required ">*</span> ${text('用户姓名2')}：<i class="fa icon-question hide"></i></label>
+                        <div class="col-sm-8">
+                            <#form:input path="refName" maxlength="32" readonly="${op=='auth'}" class="form-control "/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6">
+                    <div class="form-group">
+                        <label class="control-label col-sm-4" title="">
+                            <span class="required hide">*</span> ${text('电子邮箱')}：<i class="fa icon-question hide"></i></label>
+                        <div class="col-sm-8">
+                            <div class="input-group">
+                                <#form:input path="email" maxlength="300" class="form-control email"/>
+                                <span class="input-group-addon"><i class="fa fa-fw fa-envelope"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="display: none">
+                <div class="col-xs-6">
+                    <div class="form-group">
+                        <label class="control-label col-sm-4" title="">
+                            <span class="required hide">*</span> ${text('办公电话')}：<i class="fa icon-question hide"></i></label>
+                        <div class="col-sm-8">
+                            <div class="input-group">
+                                <#form:input path="phone" maxlength="100" class="form-control phone"/>
+                                <span class="input-group-addon"><i class="fa fa-fw fa-phone"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6">
+                    <div class="form-group">
+                        <label class="control-label col-sm-4" title="">
+                            <span class="required hide">*</span> ${text('权重(排序)')}：<i class="fa icon-question hide"></i></label>
+                        <div class="col-sm-8">
+                            <#form:input path="userWeight" maxlength="8" class="form-control digits" placeholder="${text('权重越大排名越靠前，请填写数字。')}"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="display: none">
+                <div class="col-xs-6">
+                    <div class="form-group">
+                        <label class="control-label col-sm-4" title="">
+                            <span class="required hide">*</span> ${text('性别')}：<i class="fa icon-question hide"></i></label>
+                        <div class="col-sm-8">
+                            <#form:radio path="sex" dictType="sys_user_sex" class="form-control"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6">
+                    <div class="form-group">
+                        <label class="control-label col-sm-4" title="">
+                            <span class="required hide">*</span> ${text('员工工号')}：<i class="fa icon-question hide"></i></label>
+                        <div class="col-sm-8">
+                            <#form:input path="employee.empNo" maxlength="32" class="form-control userName"
+                            remote="${ctx}/sys/empUser/checkEmpNo?oldEmpNo=${empUser.employee.empNo}"
+                            data-msg-remote="${text('员工工号已存在')}"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="display: none">
+                <div class="col-xs-6">
+                    <div class="form-group">
+                        <label class="control-label col-sm-4" title="">
+                            <span class="required ">*</span> ${text('归属机构')}：<i class="fa icon-question hide"></i></label>
+                        <div class="col-sm-8">
+                            <#form:treeselect id="office" title="${text('机构选择')}"
+                            path="employee.office.officeCode" labelPath="employee.office.officeName"
+                            url="${ctx}/sys/office/treeData?ctrlPermi=${ctrlPermi}"
+                            class="required" allowClear="false" canSelectRoot="true" canSelectParent="true"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6">
+                    <div class="form-group">
+                        <label class="control-label col-sm-4" title="">
+                            <span class="required hide">*</span> ${text('英文名')}：<i class="fa icon-question hide"></i></label>
+                        <div class="col-sm-8">
+                            <#form:input path="employee.empNameEn" maxlength="32" class="form-control "/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% } %>
+            <div class="form-unit">${text('分配任务')}</div>
+            <% if(op == 'add' || op == 'auth' || op == 'edit') { %>
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="form-group">
+                        <label class="control-label col-sm-4" title="">
+                            <span class="required hide">*</span> ${text('分配任务')}：<i class="fa icon-question hide"></i></label>
+                        <div class="col-sm-8">
+                            <div id="task"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6"  style="display: none">
+                    <div class="form-group">
+                        <label class="control-label col-sm-4" title="">
+                            <span class="required hide">*</span> ${text('所选任务')}：<i class="fa icon-question hide"></i></label>
+                        <div class="col-sm-8">
+                            <#form:input  path="remarks" maxlength="32" class="form-control "  readonly="readonly" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% } %>
+            <% if(hasPermi('sys:empUser:authRole') && (op == 'add' || op == 'auth' || op == 'edit')) { %>
+            <div class="form-unit">${text('分配角色')}</div>
+            <div class="pl10 pb20">
+                <table id="roleGrid"></table>
+                <#form:hidden name="userRoleString"/>
+            </div>
+            <% } %>
+        </div>
+        <div class="box-footer">
+            <div class="row">
+                <div class="col-sm-offset-2 col-sm-10">
+                    <% if (hasPermi('sys:empUser:edit,sys:empUser:authRole', 'or')){ %>
+                    <button type="submit" class="btn btn-sm btn-primary" id="btnSubmit"><i class="fa fa-check"></i> ${text('保 存')}</button>&nbsp;
+                    <% } %>
+                    <button type="button" class="btn btn-sm btn-default" id="btnCancel" onclick="js.closeCurrentTabPage()"><i class="fa fa-reply-all"></i> ${text('关 闭')}</button>
+                </div>
+            </div>
+        </div>
+    </#form:form>
+</div>
+</div>
+<% } %>
+<script id="treeselectTpl" type="text/template"></script>
+<script>
+    // $("#empOfficeGrid").dataGrid({
+    //     data: "#{toJson(empUser.employee.employeeOfficeList)}",
+    //     datatype: "local", // 设置本地数据
+    //     columnModel: [
+    //         {header:'${text("附属机构")}', name:'officeName', sortable:false, width:100,
+    //             formatter: function(val, obj, row, act){
+    //                 return js.val(row, 'officeCode')+'|'+js.val(row, 'officeName');
+    //             }, editable: true, edittype: "custom", editoptions: {
+    //                 custom_element: function(val, editOptions) {
+    //                     return js.template('treeselectTpl', {
+    //                         id: 'office_'+editOptions.id, title: '机构选择',
+    //                         name: 'officeCode', value: val.split('|')[0],
+    //                         labelName: 'officeName', labelValue: val.split('|')[1],
+    //                         url: '${ctx}/sys/office/treeData', cssClass: 'required'
+    //                     });
+    //                 }
+    //             }
+    //         },
+    //         {header:'${text("附属岗位")}', name:'postCode', sortable:false, width:100,
+    //             editable:true, edittype:'select', editoptions:{'class':'form-control',
+    //                 items: $.merge([{postName:'&nbsp;',postCode:''}], "#{toJson(postList)}"),
+    //                 itemLabel: 'postName', itemValue: 'postCode', dataInit: function(element){
+    //                     js.select2(element).on("change",function(){$(this).resetValid()});
+    //                 }
+    //             }
+    //         },
+    //         {header:'${text("操作")}', name:'actions', width:80, sortable:false, fixed:true, formatter: function(val, obj, row, act){
+    //                 var actions = [];
+    //                 actions.push('<a href="#" onclick="js.confirm(\'${text("你确认要删除这条数据吗？")}\', function(){$(\'#empOfficeGrid\').dataGrid(\'delRowData\',\''+obj.rowId+'\')});return false;"><i class="fa fa-trash-o"></i></a>&nbsp;');
+    //                 return actions.join('');
+    //             }, editoptions: {defaultValue: 'new'}}
+    //     ],
+    //     autoGridHeight: function(){return 'auto'}, // 设置自动高度
+
+    //     // 编辑表格参数
+    //     editGrid: true,				// 是否是编辑表格
+    //     editGridInitRowNum: 0,		// 编辑表格的初始化新增行数
+    //     editGridAddRowBtn: $('#empOfficeGridAddRowBtn'),	// 子表增行按钮
+    //     editGridAddRowInitData: {id: '', status: Global.STATUS_NORMAL},	// 新增行的时候初始化的数据
+
+    //     // 编辑表格的提交数据参数
+    //     editGridInputFormListName: 'employee.employeeOfficeList', // 提交的数据列表名
+    //     editGridInputFormListAttrs: 'officeCode,officeName,postCode,postName,', // 提交数据列表的属性字段
+
+    //     ajaxSuccess: function(){
+
+    //     }
+    // });
+
+    //# if(hasPermi('sys:empUser:authRole') && (op == 'add' || op == 'auth' || op == 'edit')) {
+    // 获取 remarks 输入框的值
+    var remarksValue = $('#remarks').val();
+    // console.log('remarksValue',remarksValue)
+    // 动态追加数据
+    var data1 = [
+        {
+            'name': '部级管理员',
+            'id': 'administrator',
+            'roleMeaning': '具有查看当前部门所包含小组的人员信息以及相关人员测试结果信息，但不具有数据采集的功能',
+            'selected': (remarksValue === '部级管理员')
+        },
+        {
+            'name': '普通用户',
+            'id': 'Regular_users',
+            'roleMeaning': '只具有采集功能，采集当前任务下相关人员测试数据',
+            'selected': (remarksValue === '普通用户')
+        }
+    ];
+
+    // 动态生成列模型
+    var columnModel = [];
+    //ljh 524
+    // 更新columnModel以添加两个input type="radio"，一个id为administrator，一个id为Regular_users
+    columnModel.push({
+        header: '单选框',
+        name: 'checkbox',
+        sortable: false,
+        width: 15,
+        align: "center",
+        formatter: function(rowData) {
+            return '<input type="radio" name="roleRadio"  style="width: 20px; height: 20px; accent-color:#2975bb" class="radio-input">';
+        }
+    });
+    columnModel.push({header:'角色名称', name:'name', sortable:false, width:50,align:"center"});
+    columnModel.push({header:'角色编码', name:'id', sortable:false, width:100,align:"center",hidden: true});
+    columnModel.push({header:'角色权限', name:'roleMeaning', sortable:false, width:100,align:"center"});
+    //分配角色
+    var roleGrid = $("#roleGrid").dataGrid({
+        data:data1,
+        datatype: "local",
+        postData: [
+            {name:'userType',value:'employee'},
+            {name:'ctrlPermi',value:'${ctrlPermi}'}
+        ],
+        columnModel: columnModel, // 应用动态生成的列模型
+        autoGridHeight: function(){
+            return 'auto';
+        },
+        autoGridWidth: function(){
+            return $('#inputForm .box-body').width()-20;
+        },
+        ajaxSuccess: function(){
+            //# for (role in roleList!){
+            roleGrid.dataGrid('setSelectRow', '${role.roleCode}');
+            //# }
+        }
+    });
+
+    // 确保表格渲染完成后设置单选框的选中状态
+    $(document).ready(function() {
+        setTimeout(function() {
+            data1.forEach(function(item, index) {
+                if (item.selected) {
+                    $('input[name="roleRadio"]').eq(index).prop('checked', true);
+                }
+            });
+        }, 100); // 延迟100毫秒确保表格渲染完成
+    });
+
+    // 在点击input时获取点击的input的text值
+    var clickedId
+    $('body').on('click', 'input[type="radio"]', function() {
+        clickedId = $(this).closest('tr').find('td:eq(2)').text(); // Assuming the id is in the first column
+        // console.log('Clicked input id:', clickedId);
+        $('#remarks').val(clickedId); // 设置隐藏input的值
+    });
+    //# }
+
+    $("#inputForm").validate({
+        submitHandler: function(form){
+            console.log("修改")
+            //# if(hasPermi('sys:empUser:authRole') && (op == 'add' || op == 'auth'|| op == 'edit')) {
+            if (clickedId === '部级管理员') {
+                $("#userRoleString").val('administrator');
+            } else if (clickedId === '普通用户') {
+                $("#userRoleString").val('Regular_users');
+            }
+            // console.log('11',$("#userRoleString").val())
+            //# }
+            var empNo = $('#employee_empNo').val();
+            if (empNo == ''){
+                $('#employee_empNo').val($('#loginCode').val());
+            }
+            js.ajaxSubmitForm($(form), function(data){
+
+                js.showMessage(data.message);
+                if(data.result == Global.TRUE){
+                    // emitter.emit('emp-user-list-page');
+                    js.closeCurrentTabPage(function(contentWindow){
+                        contentWindow.page();
+                    });
+                }
+            }, "json");
+        }
+    });
+</script>
+<!-- 引入layui的css文件-->
+<link href="${ctxStatic}/css/layui.css" rel="stylesheet">
+<!--layui的js文件-->
+<script src="${ctxStatic}/js/layui.js"></script>
+<!--xm-select的js文件-->
+<script src="${ctxStatic}/js/xm-select.js"></script>
+<script>
+
+    let empNameEnValue = document.getElementById('employee_empNameEn').value;
+    // 将 remarksValue 拆分为单独的任务名称
+    let selectedTasks = empNameEnValue.split(',');
+    /**
+     * @Description: xmSelect 分配任务批次的 下拉框形式
+     *
+     * @Author: ljh
+     **/
+    var selectedValueString = ''; // 全局变量，用于存储逗号分隔的字符串 value值
+    var selectedNamesString = ''; // 全局变量，用于存储逗号分隔的字符串 name值
+    //分配任务批次下拉框
+    layui.use(["jquery", "xmSelect"], function() {
+        var $ = layui.jquery;
+        var xmSelect = layui.xmSelect;
+        var form = layui.form;
+        $.ajax({
+            url: "${ctx}/test/testNumber/findTestNumberByLimit", // 替换为你的后端数据接口URL
+            dataType: "json",
+            success: function(res) {
+                var data = []; // 初始化空数组用于存放转换后的数据
+                var initValues = []; // 用来存放所有选项的值
+                // 使用for循环遍历res.data数组
+                for (var i = 0; i < res.length; i++) {
+                    // 将每个项的值都加入 initValues 数组，确保所有项默认选中
+                    initValues.push(res[i].testNumber);
+                    // var selected = selectedTasks.includes(res[i].testNumber); // 检查是否在 selectedTasks 中
+                    // // 只在匹配时添加 selected 属性
+                    // if (selected) {
+                    //     data.push({
+                    //         name: res[i].testNumberName,
+                    //         value: res[i].testNumber,
+                    //         selected: true
+                    //     });
+                    // } else {
+                    //     data.push({
+                    //         name: res[i].testNumberName
+                    //         value: res[i].testNumber
+                    //     });
+                    // }
+                }
+                const dataTypes = xmSelect.render({
+                    el: '#task',
+                    name: 'task',
+                    paging: true, //分页
+                    pageSize: 5, //每页条数
+                    height: '500px',
+                    //start510
+                    theme: {
+                        color: '#767676',                 //主题颜色
+                    },
+                    //end510
+                    toolbar: {
+                        show: true,
+                        list: ['ALL', 'CLEAR']
+                    },
+                    data: data, // 使用处理后的数据数组
+                    initValue: initValues, // 默认选中所有项
+                    on : ('change', function(data){
+                        var selectedValues = data.arr.map(item => item.value); // 获取所有选中项的value
+                        selectedValueString = selectedValues.join(','); // 将数组转换为逗号分隔的字符串
+                        $('#employee_empNameEn').val(selectedValueString); // 设置employee_empNameEn的值为selectedValueString
+                    }),
+                });
+            },
+            error: function(xhr, status, error) {
+                alert("请求数据失败: " + error);
+            }
+
+        });
+    });
+    /**
+     * @Description: 将密码输入框与remarks输入框内容相同
+     *
+     * @Author: ljh
+     **/
+    // Get the input elements
+    const remarksInput = document.querySelector('input[name="employee.remarks"]');
+    const passwordInput = document.querySelector('input[name="password"]');
+
+    // Add event listener to remarks input for real-time update
+    remarksInput.addEventListener('input', function() {
+        passwordInput.value = remarksInput.value;
+    });
+</script>
+
+

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jeesite.modules.export.dao.SubjectInformationExportDao">
+	
+	<!-- 查询数据
+	<select id="findList" resultType="SubjectInformationExport">
+		SELECT ${sqlMap.column.toSql()}
+		FROM ${sqlMap.table.toSql()}
+		<where>
+			${sqlMap.where.toSql()}
+		</where>
+		ORDER BY ${sqlMap.order.toSql()}
+	</select> -->
+
+	<!--	数据导出-->
+	<select id="findSubjectInformation" resultType="com.jeesite.modules.export.entity.SubjectInformationExport">
+		select pidcard,pic_path,id_pic_path,nir_pic_path,face_feature,pname,age,pgender,pposition,pposition_name,
+			   created_at as createdAts,psychology_bmin,psychology_bmax,tracking_bmin,tracking_bmax,aggression_bmin,aggression_bmax,
+			   stress_bmin,stress_bmax,tension_bmin,tension_bmax,fatigue_bmin,fatigue_bmax,charm_bmin,charm_bmax,
+			   energy_bmin,energy_bmax,regulation_bmin,regulation_bmax,depression_bmin,depression_bmax,annotation,
+			   annotation_type,annotation_at,modeling_status,modeling_at from subject_information;
+	</select>
+	<!--	数据导入 插入数据-->
+	<insert id="insertSubjectInformation">
+		INSERT INTO subject_information(pidcard,pic_path,id_pic_path,nir_pic_path,face_feature,pname,age,pgender,pposition,pposition_name,
+		                                created_at,psychology_bmin,psychology_bmax,tracking_bmin,tracking_bmax,aggression_bmin,aggression_bmax,
+		                                stress_bmin,stress_bmax,tension_bmin,tension_bmax,fatigue_bmin,fatigue_bmax,charm_bmin,charm_bmax,
+		                                energy_bmin,energy_bmax,regulation_bmin,regulation_bmax,depression_bmin,depression_bmax,annotation,
+		                                annotation_type,annotation_at,modeling_status,modeling_at)
+		VALUES (#{pidcard},#{picPath},#{idPicPath},#{nirPicPath},#{faceFeature},#{pname},#{age},#{pgender},#{pposition},#{ppositionName},
+				#{createdAts},#{psychologyBmin},#{psychologyBmax},#{trackingBmin},#{trackingBmax},#{aggressionBmin},#{aggressionBmax},#{stressBmin},
+		        #{stressBmax},#{tensionBmin},#{tensionBmax},#{fatigueBmin},#{fatigueBmax},#{charmBmin},#{charmBmax},#{energyBmin},#{energyBmax},
+		        #{regulationBmin},#{regulationBmax},#{depressionBmin},#{depressionBmax},#{annotation},#{annotationType},#{annotationAt},#{modelingStatus},
+		        #{modelingAt})
+	</insert>
+	<!--    数据导入 更新数据	/-->
+	<update id="updateSubjectInformation" parameterType="java.lang.String">
+		UPDATE subject_information
+		SET  pic_path=#{picPath},id_pic_path=#{idPicPath},nir_pic_path=#{nirPicPath},face_feature=#{faceFeature},
+		    pname=#{pname},age=#{age},pgender=#{pgender},pposition=#{pposition},pposition_name=#{ppositionName},created_at=#{createdAts},
+		    psychology_bmin=#{psychologyBmin},psychology_bmax=#{psychologyBmax},tracking_bmin=#{trackingBmin},tracking_bmax=#{trackingBmax},
+		    aggression_bmin=#{aggressionBmin},aggression_bmax=#{aggressionBmax},stress_bmin=#{stressBmin},stress_bmax=#{stressBmax},
+		    tension_bmin=#{tensionBmin},tension_bmax=#{tensionBmax},fatigue_bmin=#{fatigueBmin},fatigue_bmax=#{fatigueBmax},charm_bmin=#{charmBmin},
+		    charm_bmax=#{charmBmax},energy_bmin=#{energyBmin},energy_bmax=#{energyBmax},regulation_bmin=#{regulationBmin},
+		    regulation_bmax=#{regulationBmax},depression_bmin=#{depressionBmin},depression_bmax=#{depressionBmax},annotation=#{annotation},
+		    annotation_type=#{annotationType},annotation_at=#{annotationAt},modeling_status=#{modelingStatus},modeling_at=#{modelingAt}
+		where
+			pidcard=#{pidcard}
+	</update>
+
+	<select id="findSubjectInformationByPidCard" parameterType="java.lang.String" resultType="com.jeesite.modules.export.entity.SubjectInformationExport">
+		select * from subject_information
+		where pidcard = #{pidCard}
+	</select>
+
+
+</mapper>

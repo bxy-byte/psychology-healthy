@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jeesite.modules.export.dao.EmotionResultExportDao">
+	
+	<!-- 查询数据
+	<select id="findList" resultType="EmotionResultExport">
+		SELECT ${sqlMap.column.toSql()}
+		FROM ${sqlMap.table.toSql()}
+		<where>
+			${sqlMap.where.toSql()}
+		</where>
+		ORDER BY ${sqlMap.order.toSql()}
+	</select> -->
+	<select id="findEmotionResult" resultType="com.jeesite.modules.export.entity.EmotionResultExport">
+		select video_id, pidcard, alarm_status, psychology, pressure_status, psychology_status, tracking, aggression_status, stress_m, stress_status, tension_m, aggression_m, fatigue, fatigue_status, charm_m, tension_status, charm_status, energy_status, regulation_m, regulation_status, depression_m, energy_m, depression_status, oxygen, created_at as createdAts, is_upload, heart_rate, test_number,test_number_name from emotion_result;
+	</select>
+	<!--	插入数据-->
+	<insert id="insertIntoEmotionResult" parameterType="java.lang.String">
+		INSERT INTO emotion_result (video_id, pidcard, alarm_status, psychology, pressure_status, psychology_status, tracking, aggression_status, stress_m, stress_status, tension_m, aggression_m, fatigue, fatigue_status, charm_m, tension_status, charm_status, energy_status, regulation_m, regulation_status, depression_m, energy_m, depression_status, oxygen, created_at, is_upload, heart_rate, test_number,test_number_name)
+		VALUES (#{videoId},#{pidcard},#{alarmStatus},#{psychology},#{pressureStatus},#{psychologyStatus},#{tracking},#{aggressionStatus},#{stressM},#{stressStatus},#{tensionM},#{aggressionM},#{fatigue},#{fatigueStatus},#{charmM},#{tensionStatus},#{charmStatus},#{energyStatus},#{regulationM},#{regulationStatus},#{depressionM},#{energyM},#{depressionStatus},#{oxygen},#{createdAts},#{isUpload},#{heartRate},#{testNumber},#{testNumberName})
+	</insert>
+	<!--	更新数据-->
+	<update id="updateEmotionResult" parameterType="java.lang.String">
+		UPDATE emotion_result
+		SET  pidcard=#{pidcard},alarm_status=#{alarmStatus},psychology=#{psychology},pressure_status=#{pressureStatus},psychology_status=#{psychologyStatus},tracking=#{tracking},aggression_status=#{aggressionStatus},stress_m=#{stressM},stress_status=#{stressStatus}, tension_m=#{tensionM}, aggression_m=#{aggressionM}, fatigue=#{fatigue}, fatigue_status=#{fatigueStatus}, charm_m=#{charmM}, tension_status=#{tensionStatus}, charm_status=#{charmStatus}, energy_status=#{energyStatus}, regulation_m=#{regulationM}, regulation_status=#{regulationStatus}, depression_m=#{depressionM}, energy_m=#{energyM}, depression_status=#{depressionStatus}, oxygen=#{oxygen}, created_at=#{createdAts}, is_upload=#{isUpload}, heart_rate=#{heartRate}, test_number=#{testNumber},test_number_name=#{testNumberName}
+		where video_id= #{videoId}
+	</update>
+
+	<select id="findEmotionResultByVideoId" parameterType="java.lang.String" resultType="com.jeesite.modules.export.entity.EmotionResultExport">
+		select * from emotion_result
+		where video_id = #{videoId}
+	</select>
+</mapper>

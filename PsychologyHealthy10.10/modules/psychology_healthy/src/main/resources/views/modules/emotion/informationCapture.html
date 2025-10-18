@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<% layout('/layouts/default.html', {title: 'emotion_result管理', libs: ['dataGrid']}){ %>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        li {
+            list-style: none;
+        }
+        body {
+            height: 99vh; /* Changed from 100% to 100vh to ensure it takes the full viewport height */
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            background: url('${ctxStatic}/images/data08.png') no-repeat center center;
+            background-size: cover;
+        }
+        .main_header{
+            height: 8vh;
+            width: 100%;
+        }
+        .main_header span {
+            color: #9afefe;
+            font-size: 28px;
+            line-height: 60px;
+            text-align: center;
+            display: block;
+            background: url('${ctxStatic}/images/tab_tit.png') no-repeat center bottom;
+            background-size: 50% 85%;
+        }
+        .fl{
+            float: left;
+        }
+        .main_content{
+            width: 58%;
+            height: 89vh;
+            /*margin: 0 auto; !* 让元素水平居中 *!*/
+            margin-left: 0.8%;
+            background-color: rgb(25 72 93 / 88%);
+            box-shadow: inset 0px 0px 30px #519eea;
+        }
+
+        .photo-container{
+            width: 100%;
+            height: 34%;
+
+        }
+        .canvas{
+            width: 50%;
+            height: 100%;
+            float: left;
+            padding: 7px 0 0 0;
+
+        }
+        canvas {
+            width: 40%;
+            height: 100%;
+            border: 1px solid #494640; /* 可选：添加边框样式 */
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 0 14px #3c8dbc;
+        }
+        .canvas-title{
+            text-align: center;
+            font-size: 18px;
+            color: #fff;
+        }
+        .video_box{
+            width: 40%;
+            height: 79vh;
+            float: right;
+            margin-right: 0.8%;
+            /*background-color: rgb(25 72 93 / 88%);*/
+            /*box-shadow: inset 0px 0px 30px #519eea;*/
+        }
+        /* 视频录制窗口绘制 */
+        .videoDiv {
+            width: 100%;
+            height: 100%;
+            margin: 0 auto;
+        }
+        video {
+            width: 100%;
+            height: 100%;
+        }
+        .btn_box{
+            width: 40%;
+            height: 10vh;
+            float:right;
+            margin-right: 0.8%;
+        }
+        #snapshotButton,
+        #confirmButton{
+            font-size: 24px;
+            color: #9afefe;
+            border: 0;
+            border-radius: 30px;
+            background-color: rgb(25 72 93 / 88%);
+            box-shadow: inset 0px 0px 20px #519eea;
+        }
+
+        .info-inputs{
+            width: 100%;
+            height: 66%;
+            padding: 25px 0 0 50px;
+        }
+        .info-inputs select {
+            display: block; /* 使每个输入框独占一行 */
+            margin-bottom: 10px; /* 输入框间距 */
+        }
+        .info-inputs label {
+            margin-bottom: 5px; /* 标签与输入框的间距 */
+        }
+        input[type="text"],
+        #jobTitle{
+            border:0;
+            outline:0;
+            border: solid 1px #494640;
+            box-shadow: 0 0 10px #3c8dbc;
+            border-radius: 4px;
+            background-color:transparent;
+            caret-color: #ffffff;   /* 光标颜色 */
+            width: 280px;
+            height: 40px;
+            color: #d7e4ed;
+            font-size: 20px;
+        }
+        /*部职别 输入框的css*/
+        .treeselect .form-control, .form-control.laydate {
+            background-color: transparent !important;
+            color: #d7e4ed;
+        }
+        .input-group-btn .btn, .treeSearchInput button, .treeSearchInput button:hover, .treeSearchInput button:focus {
+            border: solid 1px #494640;
+            box-shadow: 0 0 10px #3c8dbc;
+            border-radius: 4px;
+            background-color: transparent !important;
+            color:  #d7e4ed;
+        }
+        #jobTitle option{
+            background-color:transparent;
+        }
+        #addElement,
+        #addElementConfirm,
+        #addElementClear,
+        #addElementCancel
+        {
+            border:0;
+            outline:0;
+            border: solid 1px #494640;
+            box-shadow: 0 0 10px #3c8dbc;
+            border-radius: 4px;
+            background-color:transparent;
+            width: 55px;
+            height: 40px;
+            color: #d7e4ed;
+            font-size: 15px;
+        }
+        input[type="text"]
+        #jobTitle
+        #addElement
+        #addElementConfirm
+        #addElementClear:focus{
+            outline: 1px solid #39949b;
+        }
+        input[type="radio"]{
+            height: 30px;
+            width: 80px;
+        }
+        #saveInfoButton,
+        #clearInfoButton,
+        #excelImport{
+            width: 100%;
+            height: 100%;
+            border:0;
+            border-radius: 22px;
+            background-color:#494640;
+            box-shadow: 0 0 15px #97bdd4;
+            color:#FFFFFF;
+            font-size: 22px
+        }
+        #saveInfoButton
+        #clearInfoButton
+        #excelImport:hover{
+            box-shadow: 0 0 20px #cee1ed;
+        }
+        /*start510*/
+        a#companyButton.btn.btn-default {
+            height: 38px;
+            border-radius: 2px;
+        }
+        /*end510*/
+        .videoDiv {  
+            display: inline-block;  
+            transform: scaleX(-1); /* 水平翻转容器 */  
+        }  
+        #status {  
+    margin-top: 20px;  
+    font-weight: bold;  
+  }  
+        /* .videoDiv video {  
+            transform: scaleX(-1); /* 水平翻转视频以抵消容器的翻转 */  
+            /* 其他视频样式 */  
+        /* }   */
+
+
+    </style>
+</head>
+<body>
+<!--头部-->
+<div class="main_header">
+    <span>身份信息采集</span>
+</div>
+<div class="main_content fl">
+    <div class="photo-container">
+        <div class="canvas"> 
+            <canvas id="idcanvas"></canvas>
+            <!-- <span class="canvas-title">证件照</span> -->
+        </div>
+        <div class="canvas">
+            <canvas id="snapshot"></canvas>
+            <!-- <span class="canvas-title" >近期照</span> -->
+        </div>
+    </div>
+    <div class="info-inputs">
+        <div style="display: flex; align-items: center; margin:0 10px 20px 5px ">
+            <label htmlFor="name" style="width: 125px; margin-right: 45px;color:#9afefe;font-size: 22px;text-align-last: justify;text-align: justify;" > 姓名 </label>
+            <input type="text" id="name" name="name" value=""  required="required">
+        </div>
+        <div style="display: flex; align-items: center; margin:0 10px 20px 5px">
+            <label htmlFor="idNumber" style="width: 125px; margin-right: 45px;color:#9afefe;font-size: 22px;text-align-last: justify;text-align: justify;"> 身份证号码 </label>
+            <input type="text" id="idNumber" name="idNumber" value="" required="required">
+        </div>
+        <div style="display: flex; align-items: center; margin:0 10px 20px 5px">
+            <label htmlFor="age" style="width: 125px; margin-right: 45px;color:#9afefe;font-size: 22px;text-align-last: justify;text-align: justify;"> 年龄 </label>
+            <input type="text" id="age" name="age" value="" required="required">
+        </div>
+        <div style="display: flex; align-items: center;margin:0 10px 20px 5px">
+            <label htmlFor="gender" style="width: 125px; margin-right: 45px;color:#9afefe;font-size: 22px;text-align-last: justify;text-align: justify;"> 性别 </label>
+            <input class="gender" id="male" type="radio" checked="checked" name="gender" value="男"><span style="font-size: 22px;color: #d7e4ed">男</span>
+            <input class="gender" id="female" type="radio"  name="gender" value="女"><span style="font-size: 22px;color: #d7e4ed">女</span>
+        </div>
+        <div style="display: flex; align-items: center; margin: 0 10px 20px 5px">
+            <label htmlFor="jobTitle" style="width: 125px; margin-right: 45px; color: #9afefe; font-size: 22px; text-align-last: justify; text-align: justify;">部职别</label>
+                <#form:treeselect id="company" title="${text('部职别选择')}"
+                path="employee.company.companyCode" labelPath="employee.company.companyName"
+                url="${ctx}/sys/company/treeData?ctrlPermi=2"
+                btnClass="" allowClear="true" canSelectRoot="true" canSelectParent="true"/>
+            <input type="button" value="新增" id="addElement"  style="margin: 0 0 0 15px;">
+        </div>
+        <div class="info-actions" style="margin: 40px 0 0 10px;width: 100%">
+            <div style="width: 16%;height:8%;margin-left: 72%;margin-bottom: 27px">
+                <button id="saveInfoButton"> 保存信息 </button>
+                <div id="virtualBox1"></div>
+            </div>
+            <div style="width: 16%;height:8%;margin-left: 72%;margin-bottom: 27px">
+                <button id="clearInfoButton"> 清除信息 </button>
+            </div>
+<!--            <div id="importDiv" style="width: 16%;height:8%;margin-left: 65%">-->
+<!--                <input type="file" id="fileInput" style="display: none;" accept=".xlsx, .xls">-->
+<!--                <button id="excelImport" class="excelImport">批量导入</button>-->
+<!--            </div>-->
+        </div>
+    </div>
+</div>
+<div class="video_box fl" >
+    <div class="videoDiv">
+        <video class="video" autoPlay id="video"></video>
+    </div>
+</div>
+<div class="btn_box" style="display: flex; justify-content: center;align-items: center;">
+    <button id="snapshotButton" style="height: 7.5vh;width: 8vw; margin-right: 3vw;">拍照</button>
+    <div id="status"></div>
+    <button id="confirmButton" style="height: 7.5vh;width: 11vw;margin-left: 3vw;">保存照片</button>
+</div>
+</body>             
+</html>
+<% } %>
+<script src="/js/static/jquery/jquery-3.7.0.min.js"></script>
+<script>
+    /**
+     * @Description: 全局变量
+     *
+     * @Author: ljh
+     **/
+    const videoEl = document.querySelector('video');  // 视频播放元素
+    const cleanBtn = document.querySelector('#clearInfoButton') //清除信息按钮
+    const saveBtn = document.querySelector('#saveInfoButton')  //保存信息按钮
+    const addElement = document.querySelector('#addElement')  //新增部职别按钮
+    const startRecordBtn = document.querySelector('#startRecordButton') //开始录制按钮
+    const stopRecordBtn = document.querySelector('#stopRecordButton') //停止录制按钮
+    const statusDiv = document.querySelector('#status') //状态显示
+    // 创建一个FormData对象
+    let formData = new FormData();
+    // 声明全局变量来存储照片文件
+    let idFile;
+    let videoData = [];  // 存放视频数据
+    let  cameraStream = null;  // 存放媒体流
+    let mediaRecorder = null;  // 存放媒体录制对象
+    /**
+     * @Description: 进入页面调用摄像头设备
+     *
+     * @Author: ljh
+     **/
+    window.onload=function(){
+        // 申请视频和音频的参数
+        const constraints = {
+            video: {
+                width: 584,
+                height: 1200
+            }
+        };
+        // 申请摄像头和麦克风权限
+        navigator.mediaDevices.getUserMedia(constraints).then(stream => {
+            cameraStream = stream;
+            // 禁用 video 的控制组件
+            videoEl.controls = false;
+            // 把媒体流传给 video 的 srcObject
+            videoEl.srcObject = cameraStream;
+            // 播放画面和声音
+            videoEl.play();
+            
+            // 初始化MediaRecorder
+            initializeMediaRecorder();
+        }).catch(info => {
+            alert('错误' + info);
+        });
+    }  
+    
+    /**
+     * @Description: 初始化MediaRecorder录制功能
+     *
+     * @Author: ljh
+     **/
+    function initializeMediaRecorder() {
+        if (!cameraStream) {
+            console.error('摄像头流未初始化');
+            return;
+        }
+        
+        try {
+            // 创建MediaRecorder实例
+            mediaRecorder = new MediaRecorder(cameraStream, {
+                mimeType: 'video/webm;codecs=vp9'
+            });
+            
+            // 录制数据事件
+            mediaRecorder.ondataavailable = function(event) {
+                if (event.data.size > 0) {
+                    videoData.push(event.data);
+                }
+            };
+            
+            // 录制停止事件
+            mediaRecorder.onstop = function() {
+                const blob = new Blob(videoData, { type: 'video/webm' });
+                videoData = []; // 清空数据
+                
+                // 创建下载链接
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'recorded_video_' + new Date().getTime() + '.webm';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                statusDiv.textContent = '录制完成，视频已保存';
+                setTimeout(() => {
+                    statusDiv.textContent = '';
+                }, 3000);
+            };
+            
+            // 添加按钮事件监听器
+            startRecordBtn.addEventListener('click', startRecording);
+            stopRecordBtn.addEventListener('click', stopRecording);
+            
+        } catch (error) {
+            console.error('MediaRecorder初始化失败:', error);
+            statusDiv.textContent = '录制功能不支持';
+        }
+    }
+    
+    /**
+     * @Description: 开始录制
+     *
+     * @Author: ljh
+     **/
+    function startRecording() {
+        if (!mediaRecorder) {
+            statusDiv.textContent = '录制功能未初始化';
+            return;
+        }
+        
+        if (mediaRecorder.state === 'recording') {
+            statusDiv.textContent = '正在录制中...';
+            return;
+        }
+        
+        try {
+            videoData = []; // 清空之前的数据
+            mediaRecorder.start(1000); // 每秒收集一次数据
+            
+            startRecordBtn.disabled = true;
+            stopRecordBtn.disabled = false;
+            statusDiv.textContent = '录制中...';
+            statusDiv.style.color = '#ff4444';
+            
+        } catch (error) {
+            console.error('开始录制失败:', error);
+            statusDiv.textContent = '录制启动失败';
+        }
+    }
+    
+    /**
+     * @Description: 停止录制
+     *
+     * @Author: ljh
+     **/
+    function stopRecording() {
+        if (!mediaRecorder || mediaRecorder.state !== 'recording') {
+            statusDiv.textContent = '当前未在录制';
+            return;
+        }
+        
+        try {
+            mediaRecorder.stop();
+            
+            startRecordBtn.disabled = false;
+            stopRecordBtn.disabled = true;
+            statusDiv.textContent = '正在处理录制文件...';
+            statusDiv.style.color = '#9afefe';
+            
+        } catch (error) {
+            console.error('停止录制失败:', error);
+            statusDiv.textContent = '停止录制失败';
+        }
+    }
+    
+    /**
+     * @Description: 两个画布上绘制文字（"证件照"和"近期照"）
+     *
+     * @Author: ljh
+     **/
+    // 获取idcanvas和snapshot画布元素
+    const idCanvas = document.getElementById('idcanvas');
+    const snapshotCanvas = document.getElementById('snapshot');
+    // 获取idcanvas和snapshot画布的上下文
+    const idContext = idCanvas.getContext('2d');
+    const snapshotContext = snapshotCanvas.getContext('2d');
+    // 在idcanvas上绘制文字（竖排）
+    idContext.font = '20px  Times New Roman';
+    idContext.fillStyle = 'black';
+    idContext.textAlign = 'center'; // 水平居中
+    idContext.fillText('证', idCanvas.width / 2, idCanvas.height / 2 - 20); // 垂直居中
+    idContext.fillText('件', idCanvas.width / 2, idCanvas.height / 2);
+    idContext.fillText('照', idCanvas.width / 2, idCanvas.height / 2 + 20);
+
+    // 在snapshot画布上绘制文字（竖排）
+    snapshotContext.font = '20px  Times New Roman';
+    snapshotContext.fillStyle = 'black';
+    snapshotContext.textAlign = 'center'; // 水平居中
+    snapshotContext.fillText('近', snapshotCanvas.width / 2, snapshotCanvas.height / 2 - 20); // 垂直居中
+    snapshotContext.fillText('期', snapshotCanvas.width / 2, snapshotCanvas.height / 2);
+    snapshotContext.fillText('照', snapshotCanvas.width / 2, snapshotCanvas.height / 2 + 20);
+    /**
+     * @Description: 拍照功能，将视频当前帧截取到画布上
+     *
+     * @Author: ljh
+     **/
+    document.getElementById('snapshotButton').addEventListener('click', () => {
+        const Canvas = document.getElementById('snapshot');
+        const context = Canvas.getContext('2d');
+        Canvas.width = video.videoWidth;
+        Canvas.height = video.videoHeight;
+
+        // 清空画布
+        context.clearRect(0, 0, Canvas.width, Canvas.height);
+        // 保存当前的变换矩阵 
+        context.save(); 
+        // 水平翻转图像（即镜像效果）
+        context.scale(-1, 1); 
+        context.drawImage(video,  -Canvas.width, 0 , Canvas.width, Canvas.height);
+        context.restore(); 
+        // 将Canvas上的内容转换为Blob对象
+        Canvas.toBlob(function(blob) {
+            // 创建FormData对象
+            const formData1 = new FormData();
+            formData1.append('multipartFile', blob, 'snapshot.png'); // 将Blob对象添加到FormData中
+            // 使用AJAX将FormData发送到后台
+            $.ajax({
+                url: '${ctx}/face/faceWeb/faceRecognitionTest',
+                type: 'POST',
+                data: formData1,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+// 510start-------------------------------------------------------------------------------------
+                    console.log('大头贴',response);
+                    // 获取坐标信息
+                    const rect = response[0].rect;
+                    // 原始矩阵宽度和高度
+                    const width = rect.right - rect.left;
+                    const height = rect.bottom - rect.top;
+                    // 需要扩展的宽高度
+                    const expandBy = 0.2 * width;
+                    const expandBy1 = 0.3 * height;
+                    // 新的坐标
+                    // const sx = rect.left - expandBy;
+                    // const sy = rect.top - expandBy1;
+                    const sWidth = width + 2*expandBy;
+                    const sHeight = height + 2*expandBy1 ;
+                    // 计算裁剪后的照片的宽度和高度，保持3:4的比例
+                    const aspectRatio = 3 / 4;
+                    let croppedWidth, croppedHeight;
+                    if (sWidth / sHeight < aspectRatio) {
+                        croppedWidth = sHeight * aspectRatio;
+                        croppedHeight = sHeight;
+                    } else {
+                        croppedWidth = sWidth;
+                        croppedHeight = sWidth / aspectRatio;
+                    }
+                    // 计算裁剪的起始点
+                    const sx = rect.left - (croppedWidth - width) / 2;
+                    const sy = rect.top - (croppedHeight - height) / 2;
+                    console.log('大头贴，裁剪',sx,sy, croppedWidth, croppedHeight);
+
+                    if (Canvas.width / Canvas.height < aspectRatio) {
+                        Canvas.width = Canvas.height * aspectRatio;
+                    } else {
+                        Canvas.height = Canvas.width / aspectRatio;
+                    }
+// 510end------------------------------------------------------------------------------------------
+                    const image = new Image();
+                    image.onload = function() {
+                        if (sx < 0 || sy < 0) {
+                            // 清空画布
+                            context.clearRect(0, 0, Canvas.width, Canvas.height);
+                            // 弹窗提醒用户
+                            alert('照片不合格，请重新拍照');
+                        } else {
+                            // 继续原有逻辑
+                            // 清空画布
+                            context.clearRect(0, 0, Canvas.width, Canvas.height);
+                            context.drawImage(image, sx, sy, croppedWidth, croppedHeight, 0, 0, Canvas.width, Canvas.height);
+                            // 将画布内容转换为Blob对象
+                            Canvas.toBlob(function(blob) {
+                                const shotFile = new File([blob], 'snapshot.png', { type: 'image/png' });
+                                formData.append('shotFile', shotFile);
+                            }, 'image/png');
+                        }
+                    };
+                    image.src = URL.createObjectURL(blob); // 将Blob对象转换为URL
+                },
+                error: function() {
+                    console.error('Error saving image snapshot');
+                }
+            });
+        }, 'image/png'); // 指定转换为PNG格式
+    });
+    /**
+     * @Description: 证件照点击上传本地照片
+     *
+     * @Author: ljh
+     **/
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    const canvas = document.getElementById('idcanvas');
+    const context = canvas.getContext('2d');
+    let img = new Image(); // 保存当前加载的图片
+    canvas.addEventListener('click', function() {
+        input.click();
+    });
+    input.addEventListener('change', function(e) {
+        idFile = e.target.files[0];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            img.onload = function() {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                context.drawImage(img, 0, 0);
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(idFile);
+        // 将照片文件添加到FormData中
+        formData.append('idFile', idFile);
+    });
+    /**
+     * @Description: 保存近期照 到本地 可以选择保存地址
+     *
+     * @Author: ljh
+     **/
+    document.getElementById('confirmButton').addEventListener('click', async function() {
+    var canvasLoad = document.getElementById('snapshot');
+    var dataURL = canvasLoad.toDataURL('image/png');
+    var blob = await (await fetch(dataURL)).blob();
+    try {
+        const handle = await window.showSaveFilePicker({
+            suggestedName: 'canvasImage.png',
+            types: [{
+                description: 'PNG image',
+                accept: {'image/png': ['.png']},
+            }],
+        });
+        const writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        alert('照片保存成功！');
+    } catch (err) {
+        console.error(err);
+        alert('照片保存失败！');
+    }
+});
+    /**
+     * @Description: 新增部职别按钮
+     *
+     * @Author: ljh
+     **/
+    //  跳转新增部职别页面
+    let aTag = null;
+    document.querySelector('#addElement').addEventListener("click", function() {
+        if (!aTag) {
+            aTag = document.createElement('a');
+            aTag.href = "${ctx}/sys/company/newPositionList";
+            aTag.className = "addTabPage";
+            aTag.title = "${text('新增部职别')}";
+            document.querySelector('#virtualBox1').appendChild(aTag);
+        }
+        aTag.click(); // 模拟a标签点击事件
+    });
+    /**
+     * @Description: 部职别记忆功能
+     *
+     * @Author: ljh
+     **/
+        var companySelect = document.getElementById('companyName');
+        // 恢复选择
+        if (localStorage.getItem('selectedCompany')) {
+            companySelect.value = localStorage.getItem('selectedCompany');
+        }
+
+         /**
+     * @Description: 清除输入框中的用户信息
+     *
+     * @Author: mxy510
+     **/
+        // 将清除功能封装
+        function clearForm() {  
+        // 清除文本输入框  
+        document.getElementById('name').value = '';  
+        document.getElementById('idNumber').value = '';  
+        document.getElementById('age').value = '';  
+        document.querySelector('.gender:checked').value = '';
+        // 清除canvas内容  
+        var canvas1 = document.getElementById('idcanvas');  
+        var ctx1 = canvas1.getContext('2d');  
+        ctx1.clearRect(0, 0, canvas1.width, canvas1.height);  
+
+        var canvas2 = document.getElementById('snapshot');   
+        var ctx2 = canvas2.getContext('2d');  
+        ctx2.clearRect(0, 0, canvas2.width, canvas2.height);  
+    
+        var img = new Image(); 
+    }  
+
+
+    /**
+     * @Description: 保存信息按钮事件监听 将证件照、用户个人信息传给后端
+     *
+     * @Author: ljh
+     **/
+    saveBtn.addEventListener('click', async () => {
+        // 部职别记忆功能：保存内容到localStorage并自动填入
+        var selectedValue = companySelect.value;
+        // 将companyName内的内容存入localStorage
+        localStorage.setItem('selectedCompany', selectedValue);
+        // 获取上传的本地照片数据
+        // var idDataUrl = canvas.toDataURL('image/png');
+        var textInputs = document.querySelectorAll('input[type="text"]');
+        var canvas1 = document.getElementById('snapshot');
+        var canvas2 = document.getElementById('idcanvas');
+        var isAnyEmpty = false;
+        // 验证input[type="text"]类型的输入框
+        textInputs.forEach(function(input) {
+            if (input.value.trim() === '') {
+                isAnyEmpty = true;
+            }
+        });
+        if (isAnyEmpty) {
+            alert('有信息未填写或照片未选择！');
+        }else {
+            // 继续执行其他操作
+        // 获取表单信息
+        var name = document.getElementById('name').value;
+        var idNumber = document.getElementById('idNumber').value;
+        var age = parseInt(document.getElementById('age').value);
+        var gender =  document.querySelector('.gender:checked').value ;
+        var companyName = document.getElementById('companyName').value;
+        var companyCode = document.getElementById('companyCode').value;
+        // 添加表单信息
+        formData.append('pname', name);
+        formData.append('pidcard', idNumber);
+        formData.append('age', age);
+        formData.append('pgender', gender);
+        formData.append('companyName', companyName);
+        formData.append('companyCode', companyCode);
+        $.ajax({
+            url:  '${ctx}/face/faceInformation/insertOrModifyInformation',//图片formData的地址
+            type: 'POST',
+            processData: false, //不写这行 进不去后端
+            contentType: false,
+            data: formData,
+            success: function(data) {
+                alert('全部信息保存成功！');
+         // 调用清除功能510-------------------------------
+                clearForm();
+         // 510end-------------------------------
+                // 重置全局formData
+                formData = new FormData();
+                
+            },
+            error: function(error) {
+                alert('信息保存失败！');
+                // 重置全局formData
+                formData = new FormData();
+            }
+        });
+        formData = new FormData();
+        }
+    });
+
+// 510start---------------------
+    // 清除按钮的监听器
+    cleanBtn.addEventListener('click', clearForm);
+// 510end---------------------------
+
+
+    /**
+     * @Description: 清除输入框中的用户信息
+     *
+     * @Author: ljh
+     **/
+
+    // //  510start-------------------------------------------------------------
+    // // 定义过太多次，无法确定名称，重新定义
+    //  const canvas1= document.getElementById('idcanvas');
+    //  const canvas2 = document.getElementById('snapshot');
+    // // 获取idcanvas和snapshot画布的上下文
+    //  const ctx1 = idCanvas.getContext('2d');
+    //  const ctx2 = snapshotCanvas.getContext('2d');
+
+    // cleanBtn.addEventListener('click', () => {
+    //     document.getElementById('name').value = '';
+    //     document.getElementById('idNumber').value = '';
+    //     document.getElementById('age').value = '';
+    //     document.querySelector('.gender:checked').value = '';
+    //     document.getElementById('companyName').value='';
+    //     ctx1.clearRect(0, 0, canvas1.width, canvas1.height);
+    //     ctx2.clearRect(0, 0, canvas2.width, canvas2.height);
+    //     img = new Image(); // 重置img对象
+    // });
+// 510end-------------------------------------------------
+
+    /**
+     * @Description: 批量导入excel文件信息
+     *
+     * @Author: ljh
+     **/
+    // document.getElementById('excelImport').addEventListener('click', function() {
+    //     // 重置文件输入框的值
+    //     document.getElementById('fileInput').value = null;
+    //     document.getElementById('fileInput').click();
+    // });
+    // document.getElementById('fileInput').addEventListener('change', function() {
+    //     var file = this.files[0];
+    //     var formDataExcel = new FormData();
+    //     formDataExcel.append('multipartFile', file);
+    //     // 发送文件给后端
+    //     $.ajax({
+    //         url: '${ctx}/subject/excelImport/excelImport',
+    //         type: 'POST',
+    //         data: formDataExcel,
+    //         processData: false,
+    //         contentType: false,
+    //         success: function(response) {
+    //             // 处理后端返回的数据、
+    //             alert('文件批量导入成功！');
+    //         },
+    //         error: function(xhr, status, error) {
+    //             alert('文件批量导入失败！');
+    //         }
+    //     });
+    // });
+</script>
+
+<!-- <script>
+    //保存近期照 到本地ljh 浏览器默认下载地址
+     document.getElementById('confirmButton').addEventListener('click', function() {
+    var canvasLoad = document.getElementById('snapshot');
+    var dataURL = canvasLoad.toDataURL('image/png'); // 获取canvas上的图像内容为PNG格式的DataURL ||若是需要JPEG var dataURL = canvasLoad.toDataURL('image/jpeg');
+    var downloadLink = document.createElement('a');
+    downloadLink.href = dataURL;
+    downloadLink.download = 'canvasImage.png'; // 设置下载的文件名
+    document.body.appendChild(downloadLink); // 这一步可以省略
+    downloadLink.click(); // 模拟点击下载
+    document.body.removeChild(downloadLink); // 移除临时创建的下载链接
+});
+</script> -->
+
+<!-- 
+<script>
+ saveBtn.addEventListener('click', () => {
+        // 获取两个canvas的图片数据
+        var idCanvas = document.getElementById('idcanvas');
+        var snapshotCanvas = document.getElementById('snapshot');
+        var idDataUrl = idCanvas.toDataURL('image/png'); // 将证件照canvas内容转换为Base64字符串
+        var snapshotDataUrl = snapshotCanvas.toDataURL('image/png'); // 将近期照canvas内容转换为Base64字符串
+        // 构建包含表单数据和图片数据的对象
+        const infoData = {
+               name: document.getElementById('name').value,
+               idNumber: document.getElementById('idNumber').value,
+               age: document.getElementById('age').value,
+               gender: document.getElementById('gender').value,
+               jobTitle: document.getElementById('jobTitle').value,
+               idPhoto: idDataUrl, // 添加证件照图片数据
+               snapshotPhoto: snapshotDataUrl // 添加近期照图片数据
+        };
+        console.log(infoData);
+        // 现在infoData对象包含了所有表单字段以及两张图片的Base64编码
+        // 你可以将infoData对象转换为JSON字符串并发送到服务器
+        fetch('${ctx}/sys/VideoStorage/save', {
+               method: 'POST',
+               headers: {
+                  'Content-Type': 'application/json'
+                },
+               body: JSON.stringify(infoData),
+        })
+       .then(response => response.json())
+       .then(data => {
+              console.log('全部信息保存成功', data);
+        })
+        .catch(error => {
+              console.error('保存失败', error);
+        });
+    });
+  </script> -->

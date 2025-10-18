@@ -1,0 +1,294 @@
+<% layout('/layouts/default.html', {title: 'emotion_result管理', libs: ['dataGrid']}){ %>
+<div class="main-content">
+	<div class="box box-main">
+		<div class="box-header">
+			<div class="box-title">
+				<i class="fa icon-notebook"></i> ${text('emotion_result管理')}
+			</div>
+			<div class="box-tools pull-right">
+				<a href="#" class="btn btn-default" id="btnSearch" title="${text('查询')}"><i class="fa fa-filter"></i> ${text('查询')}</a>
+				<% if(hasPermi('emotion:emotionResult:edit')){ %>
+					<a href="${ctx}/emotion/emotionResult/form" class="btn btn-default btnTool" title="${text('新增emotion_result')}"><i class="fa fa-plus"></i> ${text('新增')}</a>
+				<% } %>
+				<a href="#" class="btn btn-default" id="btnSetting" title="${text('设置')}"><i class="fa fa-navicon"></i></a>
+			</div>
+		</div>
+		<div class="box-body">
+			<#form:form id="searchForm" model="${emotionResult}" action="${ctx}/emotion/emotionResult/listData" method="post" class="form-inline hide"
+					data-page-no="${parameter.pageNo}" data-page-size="${parameter.pageSize}" data-order-by="${parameter.orderBy}">
+				<div class="form-group">
+					<label class="control-label">${text('视频编号')}：</label>
+					<div class="control-inline">
+						<#form:input path="videoId" maxlength="32" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('跟踪预警指数')}：</label>
+					<div class="control-inline">
+						<#form:input path="tracking" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('跟踪预警状态')}：</label>
+					<div class="control-inline">
+						<#form:input path="alarmStatus" maxlength="9" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('综合心理')}：</label>
+					<div class="control-inline">
+						<#form:input path="psychology" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('pressure_status')}：</label>
+					<div class="control-inline">
+						<#form:input path="pressureStatus" maxlength="9" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('综合心理状态')}：</label>
+					<div class="control-inline">
+						<#form:input path="psychologyStatus" maxlength="9" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('激动值')}：</label>
+					<div class="control-inline">
+						<#form:input path="aggressionM" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('激动状态')}：</label>
+					<div class="control-inline">
+						<#form:input path="aggressionStatus" maxlength="9" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('压力值')}：</label>
+					<div class="control-inline">
+						<#form:input path="stressM" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('压力状态')}：</label>
+					<div class="control-inline">
+						<#form:input path="stressStatus" maxlength="9" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('焦虑性值')}：</label>
+					<div class="control-inline">
+						<#form:input path="tensionM" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('焦虑状态')}：</label>
+					<div class="control-inline">
+						<#form:input path="tensionStatus" maxlength="9" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('疲劳')}：</label>
+					<div class="control-inline">
+						<#form:input path="fatigue" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('疲劳状态')}：</label>
+					<div class="control-inline">
+						<#form:input path="fatigueStatus" maxlength="9" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('自信值')}：</label>
+					<div class="control-inline">
+						<#form:input path="charmM" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('自信状态')}：</label>
+					<div class="control-inline">
+						<#form:input path="charmStatus" maxlength="9" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('活力值')}：</label>
+					<div class="control-inline">
+						<#form:input path="energyM" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('活力状态')}：</label>
+					<div class="control-inline">
+						<#form:input path="energyStatus" maxlength="9" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('自控性值')}：</label>
+					<div class="control-inline">
+						<#form:input path="regulationM" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('自控性状态')}：</label>
+					<div class="control-inline">
+						<#form:input path="regulationStatus" maxlength="9" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('压抑值')}：</label>
+					<div class="control-inline">
+						<#form:input path="depressionM" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('压抑状态')}：</label>
+					<div class="control-inline">
+						<#form:input path="depressionStatus" maxlength="9" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('心率值')}：</label>
+					<div class="control-inline">
+						<#form:input path="heartRate" maxlength="253" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('血氧饱和度值')}：</label>
+					<div class="control-inline">
+						<#form:input path="oxygen" maxlength="253" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('结果创建时间')}：</label>
+					<div class="control-inline">
+						<#form:input path="createdAt" readonly="true" maxlength="20" class="form-control laydate width-datetime"
+							dataFormat="datetime" data-type="datetime" data-format="yyyy-MM-dd HH:mm"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('是否上传数据')}：</label>
+					<div class="control-inline">
+						<#form:input path="isUpload" maxlength="8" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('exp')}：</label>
+					<div class="control-inline">
+						<#form:input path="exp" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('sd')}：</label>
+					<div class="control-inline">
+						<#form:input path="sd" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('mfv')}：</label>
+					<div class="control-inline">
+						<#form:input path="mfv" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('mfp')}：</label>
+					<div class="control-inline">
+						<#form:input path="mfp" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<button type="submit" class="btn btn-primary btn-sm"><i class="glyphicon glyphicon-search"></i> ${text('查询')}</button>
+					<button type="reset" class="btn btn-default btn-sm isQuick"><i class="glyphicon glyphicon-repeat"></i> ${text('重置')}</button>
+				</div>
+			</#form:form>
+			<table id="dataGrid"></table>
+			<div id="dataGridPage"></div>
+		</div>
+	</div>
+</div>
+<% } %>
+<script>
+//# // 初始化DataGrid对象
+$('#dataGrid').dataGrid({
+	searchForm: $("#searchForm"),
+	columnModel: [
+		{header:'${text("视频编号")}', name:'videoId', index:'a.video_id', width:150, align:"left", frozen:true, formatter: function(val, obj, row, act){
+			return '<a href="${ctx}/emotion/emotionResult/form?mid='+row.mid+'" class="btnList" data-title="${text("编辑emotion_result")}">'+(val||row.id)+'</a>';
+		}},
+		{header:'${text("跟踪预警指数")}', name:'tracking', index:'a.tracking', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("跟踪预警状态")}', name:'alarmStatus', index:'a.alarm_status', width:150, align:"center"},
+		{header:'${text("综合心理")}', name:'psychology', index:'a.psychology', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("pressure_status")}', name:'pressureStatus', index:'a.pressure_status', width:150, align:"center"},
+		{header:'${text("综合心理状态")}', name:'psychologyStatus', index:'a.psychology_status', width:150, align:"center"},
+		{header:'${text("激动值")}', name:'aggressionM', index:'a.aggression_m', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("激动状态")}', name:'aggressionStatus', index:'a.aggression_status', width:150, align:"center"},
+		{header:'${text("压力值")}', name:'stressM', index:'a.stress_m', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("压力状态")}', name:'stressStatus', index:'a.stress_status', width:150, align:"center"},
+		{header:'${text("焦虑性值")}', name:'tensionM', index:'a.tension_m', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("焦虑状态")}', name:'tensionStatus', index:'a.tension_status', width:150, align:"center"},
+		{header:'${text("疲劳")}', name:'fatigue', index:'a.fatigue', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("疲劳状态")}', name:'fatigueStatus', index:'a.fatigue_status', width:150, align:"center"},
+		{header:'${text("自信值")}', name:'charmM', index:'a.charm_m', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("自信状态")}', name:'charmStatus', index:'a.charm_status', width:150, align:"center"},
+		{header:'${text("活力值")}', name:'energyM', index:'a.energy_m', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("活力状态")}', name:'energyStatus', index:'a.energy_status', width:150, align:"center"},
+		{header:'${text("自控性值")}', name:'regulationM', index:'a.regulation_m', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("自控性状态")}', name:'regulationStatus', index:'a.regulation_status', width:150, align:"center"},
+		{header:'${text("压抑值")}', name:'depressionM', index:'a.depression_m', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("压抑状态")}', name:'depressionStatus', index:'a.depression_status', width:150, align:"center"},
+		{header:'${text("心率值")}', name:'heartRate', index:'a.heart_rate', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("血氧饱和度值")}', name:'oxygen', index:'a.oxygen', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("结果创建时间")}', name:'createdAt', index:'a.created_at', width:150, align:"center"},
+		{header:'${text("是否上传数据")}', name:'isUpload', index:'a.is_upload', width:150, align:"center"},
+		{header:'${text("exp")}', name:'exp', index:'a.exp', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("sd")}', name:'sd', index:'a.sd', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("mfv")}', name:'mfv', index:'a.mfv', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("mfp")}', name:'mfp', index:'a.mfp', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("操作")}', name:'actions', width:120, formatter: function(val, obj, row, act){
+			var actions = [];
+			//# if(hasPermi('emotion:emotionResult:edit')){
+				actions.push('<a href="${ctx}/emotion/emotionResult/form?mid='+row.mid+'" class="btnList" title="${text("编辑emotion_result")}"><i class="fa fa-pencil"></i></a>&nbsp;');
+				actions.push('<a href="${ctx}/emotion/emotionResult/delete?mid='+row.mid+'" class="btnList" title="${text("删除emotion_result")}" data-confirm="${text("确认要删除该emotion_result吗？")}"><i class="fa fa-trash-o"></i></a>&nbsp;');
+			//# }
+			return actions.join('');
+		}}
+	],
+	//# // 加载成功后执行事件
+	ajaxSuccess: function(data){
+		
+	}
+});
+</script>

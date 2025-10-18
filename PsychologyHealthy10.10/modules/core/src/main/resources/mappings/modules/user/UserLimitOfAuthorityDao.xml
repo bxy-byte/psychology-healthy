@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jeesite.modules.user.dao.UserLimitOfAuthorityDao">
+	
+	<!-- 查询数据
+	<select id="findList" resultType="UserLimitOfAuthority">
+		SELECT ${sqlMap.column.toSql()}
+		FROM ${sqlMap.table.toSql()}
+		<where>
+			${sqlMap.where.toSql()}
+		</where>
+		ORDER BY ${sqlMap.order.toSql()}
+	</select> -->
+
+	<select id="findLimitsByLoginCode" parameterType="java.lang.String" resultType="java.lang.String">
+		select limit_of_authority
+		from user_limit_of_authority
+		where login_code = #{loginCode}
+	</select>
+
+	<insert id="insertUserLimit">
+		insert into user_limit_of_authority (login_code, limit_of_authority, limit_of_authority_name)
+		values (#{loginCode},#{limitOfAuthority},#{limitOfAuthorityName})
+	</insert>
+
+	<delete id="deleteLimitByUpdate" parameterType="java.lang.String">
+		delete from user_limit_of_authority
+		where
+			login_code = #{loginCode}
+	</delete>
+
+	<select id="findTestNameByTestNumber" parameterType="java.lang.String" resultType="java.lang.String">
+		select limit_of_authority_name
+		from user_limit_of_authority
+		where limit_of_authority = #{testNumber}
+		AND login_code = #{loginCode}
+	</select>
+</mapper>

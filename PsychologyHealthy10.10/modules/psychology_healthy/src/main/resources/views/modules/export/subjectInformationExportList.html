@@ -1,0 +1,346 @@
+<% layout('/layouts/default.html', {title: 'emotion_information管理', libs: ['dataGrid']}){ %>
+<div class="main-content">
+	<div class="box box-main">
+		<div class="box-header">
+			<div class="box-title">
+				<i class="fa icon-notebook"></i> ${text('emotion_information管理')}
+			</div>
+			<div class="box-tools pull-right">
+				<a href="#" class="btn btn-default" id="btnSearch" title="${text('查询')}"><i class="fa fa-filter"></i> ${text('查询')}</a>
+				<% if(hasPermi('export:subjectInformationExport:edit')){ %>
+					<a href="${ctx}/export/subjectInformationExport/form" class="btn btn-default btnTool" title="${text('新增emotion_information')}"><i class="fa fa-plus"></i> ${text('新增')}</a>
+				<% } %>
+				<a href="#" class="btn btn-default" id="btnSetting" title="${text('设置')}"><i class="fa fa-navicon"></i></a>
+			</div>
+		</div>
+		<div class="box-body">
+			<#form:form id="searchForm" model="${subjectInformationExport}" action="${ctx}/export/subjectInformationExport/listData" method="post" class="form-inline hide"
+					data-page-no="${parameter.pageNo}" data-page-size="${parameter.pageSize}" data-order-by="${parameter.orderBy}">
+				<div class="form-group">
+					<label class="control-label">${text('身份证号')}：</label>
+					<div class="control-inline">
+						<#form:input path="pidcard" maxlength="18" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('当前照片存储路径')}：</label>
+					<div class="control-inline">
+						<#form:input path="picPath" maxlength="255" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('身份证照片存储路径')}：</label>
+					<div class="control-inline">
+						<#form:input path="idPicPath" maxlength="255" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('红外照片存储路径')}：</label>
+					<div class="control-inline">
+						<#form:input path="nirPicPath" maxlength="255" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('人脸特征信息')}：</label>
+					<div class="control-inline">
+						<#form:input path="faceFeature" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('姓名')}：</label>
+					<div class="control-inline">
+						<#form:input path="pname" maxlength="20" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('年龄')}：</label>
+					<div class="control-inline">
+						<#form:input path="age" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('性别')}：</label>
+					<div class="control-inline">
+						<#form:input path="pgender" maxlength="＇男＇" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('部值别')}：</label>
+					<div class="control-inline">
+						<#form:input path="pposition" maxlength="20" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('部值别名称')}：</label>
+					<div class="control-inline">
+						<#form:input path="ppositionName" maxlength="20" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('created_at')}：</label>
+					<div class="control-inline">
+						<#form:input path="createdAt" readonly="true" maxlength="20" class="form-control laydate width-datetime"
+							dataFormat="datetime" data-type="datetime" data-format="yyyy-MM-dd HH:mm"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('psychology_bmin')}：</label>
+					<div class="control-inline">
+						<#form:input path="psychologyBmin" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('psychology_bmax')}：</label>
+					<div class="control-inline">
+						<#form:input path="psychologyBmax" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('tracking_bmin')}：</label>
+					<div class="control-inline">
+						<#form:input path="trackingBmin" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('tracking_bmax')}：</label>
+					<div class="control-inline">
+						<#form:input path="trackingBmax" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('攻击性正常范围下限')}：</label>
+					<div class="control-inline">
+						<#form:input path="aggressionBmin" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('攻击性正常范围上限')}：</label>
+					<div class="control-inline">
+						<#form:input path="aggressionBmax" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('压力正常范围下限')}：</label>
+					<div class="control-inline">
+						<#form:input path="stressBmin" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('压力正常范围上限')}：</label>
+					<div class="control-inline">
+						<#form:input path="stressBmax" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('焦虑正常范围下限')}：</label>
+					<div class="control-inline">
+						<#form:input path="tensionBmin" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('焦虑正常范围上限')}：</label>
+					<div class="control-inline">
+						<#form:input path="tensionBmax" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('疲劳度正常范围下限')}：</label>
+					<div class="control-inline">
+						<#form:input path="fatigueBmin" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('疲劳度正常范围上限')}：</label>
+					<div class="control-inline">
+						<#form:input path="fatigueBmax" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('自信正常范围下限')}：</label>
+					<div class="control-inline">
+						<#form:input path="charmBmin" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('自信正常范围上限')}：</label>
+					<div class="control-inline">
+						<#form:input path="charmBmax" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('活力正常范围下限')}：</label>
+					<div class="control-inline">
+						<#form:input path="energyBmin" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('活力正常范围上限')}：</label>
+					<div class="control-inline">
+						<#form:input path="energyBmax" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('自控正常范围下限')}：</label>
+					<div class="control-inline">
+						<#form:input path="regulationBmin" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('自控正常范围上限')}：</label>
+					<div class="control-inline">
+						<#form:input path="regulationBmax" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('压抑正常范围下限')}：</label>
+					<div class="control-inline">
+						<#form:input path="depressionBmin" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('压抑正常范围上限')}：</label>
+					<div class="control-inline">
+						<#form:input path="depressionBmax" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('标注内容')}：</label>
+					<div class="control-inline">
+						<#form:input path="annotation" maxlength="255" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('标注类型')}：</label>
+					<div class="control-inline">
+						<#form:input path="annotationType" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('标注时间')}：</label>
+					<div class="control-inline">
+						<#form:input path="annotationAt" readonly="true" maxlength="20" class="form-control laydate width-datetime"
+							dataFormat="datetime" data-type="datetime" data-format="yyyy-MM-dd HH:mm"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('个体建模状态')}：</label>
+					<div class="control-inline">
+						<#form:input path="modelingStatus" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('建模时间')}：</label>
+					<div class="control-inline">
+						<#form:input path="modelingAt" readonly="true" maxlength="20" class="form-control laydate width-datetime"
+							dataFormat="datetime" data-type="datetime" data-format="yyyy-MM-dd HH:mm"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<button type="submit" class="btn btn-primary btn-sm"><i class="glyphicon glyphicon-search"></i> ${text('查询')}</button>
+					<button type="reset" class="btn btn-default btn-sm isQuick"><i class="glyphicon glyphicon-repeat"></i> ${text('重置')}</button>
+				</div>
+			</#form:form>
+			<table id="dataGrid"></table>
+			<div id="dataGridPage"></div>
+		</div>
+	</div>
+</div>
+<% } %>
+<script>
+//# // 初始化DataGrid对象
+$('#dataGrid').dataGrid({
+	searchForm: $("#searchForm"),
+	columnModel: [
+		{header:'${text("身份证号")}', name:'pidcard', index:'a.pidcard', width:150, align:"left", frozen:true, formatter: function(val, obj, row, act){
+			return '<a href="${ctx}/export/subjectInformationExport/form?sid='+row.sid+'" class="btnList" data-title="${text("编辑emotion_information")}">'+(val||row.id)+'</a>';
+		}},
+		{header:'${text("当前照片存储路径")}', name:'picPath', index:'a.pic_path', width:150, align:"left"},
+		{header:'${text("身份证照片存储路径")}', name:'idPicPath', index:'a.id_pic_path', width:150, align:"left"},
+		{header:'${text("红外照片存储路径")}', name:'nirPicPath', index:'a.nir_pic_path', width:150, align:"left"},
+		{header:'${text("人脸特征信息")}', name:'faceFeature', index:'a.face_feature', width:150, align:"left"},
+		{header:'${text("姓名")}', name:'pname', index:'a.pname', width:150, align:"left"},
+		{header:'${text("年龄")}', name:'age', index:'a.age', width:150, align:"center"},
+		{header:'${text("性别")}', name:'pgender', index:'a.pgender', width:150, align:"left"},
+		{header:'${text("部值别")}', name:'pposition', index:'a.pposition', width:150, align:"left"},
+		{header:'${text("部值别名称")}', name:'ppositionName', index:'a.pposition_name', width:150, align:"left"},
+		{header:'${text("created_at")}', name:'createdAt', index:'a.created_at', width:150, align:"center"},
+		{header:'${text("psychology_bmin")}', name:'psychologyBmin', index:'a.psychology_bmin', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("psychology_bmax")}', name:'psychologyBmax', index:'a.psychology_bmax', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("tracking_bmin")}', name:'trackingBmin', index:'a.tracking_bmin', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("tracking_bmax")}', name:'trackingBmax', index:'a.tracking_bmax', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("攻击性正常范围下限")}', name:'aggressionBmin', index:'a.aggression_bmin', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("攻击性正常范围上限")}', name:'aggressionBmax', index:'a.aggression_bmax', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("压力正常范围下限")}', name:'stressBmin', index:'a.stress_bmin', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("压力正常范围上限")}', name:'stressBmax', index:'a.stress_bmax', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("焦虑正常范围下限")}', name:'tensionBmin', index:'a.tension_bmin', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("焦虑正常范围上限")}', name:'tensionBmax', index:'a.tension_bmax', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("疲劳度正常范围下限")}', name:'fatigueBmin', index:'a.fatigue_bmin', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("疲劳度正常范围上限")}', name:'fatigueBmax', index:'a.fatigue_bmax', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("自信正常范围下限")}', name:'charmBmin', index:'a.charm_bmin', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("自信正常范围上限")}', name:'charmBmax', index:'a.charm_bmax', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("活力正常范围下限")}', name:'energyBmin', index:'a.energy_bmin', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("活力正常范围上限")}', name:'energyBmax', index:'a.energy_bmax', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("自控正常范围下限")}', name:'regulationBmin', index:'a.regulation_bmin', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("自控正常范围上限")}', name:'regulationBmax', index:'a.regulation_bmax', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("压抑正常范围下限")}', name:'depressionBmin', index:'a.depression_bmin', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("压抑正常范围上限")}', name:'depressionBmax', index:'a.depression_bmax', width:150, align:"right", formatter: function(val, obj, row, act){
+			return js.formatNumber(val, 2, false, ''); // 数值类型格式化 (原始数值, 小数位数, 是否千分位, 默认值，金额情况下设置0.00);
+		}},
+		{header:'${text("标注内容")}', name:'annotation', index:'a.annotation', width:150, align:"left"},
+		{header:'${text("标注类型")}', name:'annotationType', index:'a.annotation_type', width:150, align:"center"},
+		{header:'${text("标注时间")}', name:'annotationAt', index:'a.annotation_at', width:150, align:"center"},
+		{header:'${text("个体建模状态")}', name:'modelingStatus', index:'a.modeling_status', width:150, align:"center"},
+		{header:'${text("建模时间")}', name:'modelingAt', index:'a.modeling_at', width:150, align:"center"},
+		{header:'${text("操作")}', name:'actions', width:120, formatter: function(val, obj, row, act){
+			var actions = [];
+			//# if(hasPermi('export:subjectInformationExport:edit')){
+				actions.push('<a href="${ctx}/export/subjectInformationExport/form?sid='+row.sid+'" class="btnList" title="${text("编辑emotion_information")}"><i class="fa fa-pencil"></i></a>&nbsp;');
+				actions.push('<a href="${ctx}/export/subjectInformationExport/delete?sid='+row.sid+'" class="btnList" title="${text("删除emotion_information")}" data-confirm="${text("确认要删除该emotion_information吗？")}"><i class="fa fa-trash-o"></i></a>&nbsp;');
+			//# }
+			return actions.join('');
+		}}
+	],
+	//# // 加载成功后执行事件
+	ajaxSuccess: function(data){
+		
+	}
+});
+</script>

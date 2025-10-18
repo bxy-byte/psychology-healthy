@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+* @program: PsychologyHealthy
+*
+* @description: 
+*
+* @author: ljh
+*
+* @create: 2024-05-18 23:10
+-->
+<head>
+    <meta charset="UTF-8">
+    <title>详情视频</title>
+</head>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    li {
+        list-style: none;
+    }
+    body{
+        height: 100vh; /* Changed from 100% to 100vh to ensure it takes the full viewport height */
+        width: 100vw;
+        justify-content: center; /* 水平居中 */
+        align-items: center; /* 垂直居中 */
+        margin: 0;
+        padding: 0;
+        background: url('/js/static/image/win2.jpg') no-repeat center center;
+        background-size: cover;
+        line-height: 1.15;
+        display: flex; /* Added to enable flex layout */
+        flex-direction: column; /* Set the direction of flex items in the body to column */
+    }
+    #videoDiv {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%; /* 宽度占据整个父容器 */
+    }
+    #img {
+        max-width: 80%; /* 视频宽度最大为父容器宽度 */
+        max-height: 80%; /* 视频高度最大为父容器高度 */
+    }
+</style>
+<body>
+<div id=videoDiv>
+<video id="img" muted="muted"  controls="controls" src=" ">
+</video>
+</div>
+</body>
+</html>
+<script src="/js/static/jquery/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
+<script src="${ctxStatic}/js/toastr.min.js"></script>
+<link href="${ctxStatic}/css/toastr.min.css" rel="stylesheet">
+
+<script>
+    // 获取 URL 参数中的 videoId 值
+    const urlParams = new URLSearchParams(window.location.search);
+    const videoId = urlParams.get('videoId');
+    const videoSrc = '${ctx}/emotion/emotionVideo/findVideoPathByPidCard?videoId='+ videoId+'';
+
+    fetch(videoSrc)
+        .then(response => {
+            if (response.ok) {
+                return response.blob();
+            } else {
+                // 当响应不是 'ok' 时，尝试解析并返回后端的错误消息
+                return response.text().then(text => {
+                    throw new Error(text);
+                });
+            }
+        })
+        .then(blob => {
+            if (blob.size > 0) {
+                document.getElementById('img').src = URL.createObjectURL(blob);
+            } else {
+                throw new Error('视频获取失败！');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            toastr.options = {
+                "positionClass": "toast-top-center",
+                "timeOut": "5000",
+            };
+            // 显示后端返回的具体错误消息
+            toastr.error(error.message);
+        });
+</script>
+

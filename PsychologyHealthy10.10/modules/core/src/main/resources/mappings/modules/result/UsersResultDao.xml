@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jeesite.modules.result.dao.UsersResultDao">
+	
+	<!-- 查询数据
+	<select id="findList" resultType="Users">
+		SELECT ${sqlMap.column.toSql()}
+		FROM ${sqlMap.table.toSql()}
+		<where>
+			${sqlMap.where.toSql()}
+		</where>
+		ORDER BY ${sqlMap.order.toSql()}
+	</select> -->
+	<select id="findUserForm" resultType="com.jeesite.modules.result.entity.UsersResult">
+		select * from js_sys_user
+	</select>
+
+	<!--
+	* @Description:将文件导入无法导入Date类型变量这一错误进行更改，通过增改实现添加时间
+	* @param null null:
+	* @return:
+	* @Author: 杜浩翔
+	* @Date:  22:00
+	-->
+	<insert id="batchUserSave">
+		insert into js_sys_user (user_code, login_code, user_name, password, email, mobile, phone, sex, avatar, sign, wx_openid, mobile_imei, user_type, ref_code, ref_name, mgr_type, pwd_security_level, pwd_update_date, pwd_update_record, pwd_question, pwd_question_answer, pwd_question_2, pwd_question_answer_2, pwd_question_3, pwd_question_answer_3, pwd_quest_update_date, last_login_ip, last_login_date, freeze_date, freeze_cause,user_weight, status, create_by, create_date, update_by, update_date, remarks, corp_code, corp_name)
+		values (#{userCode},#{loginCode},#{userName},#{password},#{email},#{mobile},#{phone},#{sex},#{avatar},#{sign},#{wxOpenid},#{mobileImei},#{userType},#{refCode},#{refName},#{mgrType},#{pwdSecurityLevel},#{pwdUpdateDate},#{pwdUpdateRecord},#{pwdQuestion},#{pwdQuestionAnswer},#{pwdQuestion2},#{pwdQuestionAnswer2},#{pwdQuestion3},#{pwdQuestionAnswer3},#{pwdQuestUpdateDate},#{lastLoginIp},#{lastLoginDate},#{freezeDate},#{freezeCause},#{userWeight},#{status},#{createBy},NOW(),#{updateBy},NOW(),#{remarks},#{corpCode},#{corpName})
+	</insert>
+
+	<update id="batchUserUpdate">
+		UPDATE js_sys_user set login_code=#{loginCode}, user_name=#{userName}, password=#{password}, email=#{email},
+								  mobile=#{mobile}, phone=#{phone}, sex=#{sex}, avatar=#{avatar}, sign=#{sign}, wx_openid=#{wxOpenid},
+								  mobile_imei=#{mobileImei}, user_type=#{userType}, ref_code=#{refCode}, ref_name=#{refName}, mgr_type=#{mgrType},
+								  pwd_security_level=#{pwdSecurityLevel}, pwd_update_date=#{pwdUpdateDate}, pwd_update_record=#{pwdUpdateRecord},
+								  pwd_question=#{pwdQuestion}, pwd_question_answer=#{pwdQuestionAnswer}, pwd_question_2=#{pwdQuestion2},
+								  pwd_question_answer_2=#{pwdQuestionAnswer2}, pwd_question_3=#{pwdQuestion3}, pwd_question_answer_3=#{pwdQuestionAnswer3},
+								  pwd_quest_update_date=#{pwdQuestUpdateDate}, last_login_ip=#{lastLoginIp}, last_login_date=#{lastLoginDate},
+								  freeze_date=#{freezeDate}, freeze_cause=#{freezeCause},user_weight=#{userWeight}, status=#{status},
+								  create_by=#{createBy}, create_date=NOW(), update_by=#{updateBy}, update_date=NOW(), remarks=#{remarks},
+								  corp_code=#{corpCode}, corp_name=#{corpName}
+		WHERE user_code=#{userCode}
+	</update>
+
+	<select id="findResultByUserCode" resultType="com.jeesite.modules.result.entity.UsersResult">
+		select * FROM js_sys_user
+		where user_code = #{userCode}
+	</select>
+
+
+</mapper>

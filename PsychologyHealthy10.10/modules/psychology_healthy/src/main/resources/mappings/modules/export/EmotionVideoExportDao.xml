@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jeesite.modules.export.dao.EmotionVideoExportDao">
+	
+	<!-- 查询数据
+	<select id="findList" resultType="EmotionVideoExport">
+		SELECT ${sqlMap.column.toSql()}
+		FROM ${sqlMap.table.toSql()}
+		<where>
+			${sqlMap.where.toSql()}
+		</where>
+		ORDER BY ${sqlMap.order.toSql()}
+	</select> -->
+
+	<!--	数据导出-->
+	<select id="findEmotionVideo" resultType="com.jeesite.modules.export.entity.EmotionVideoExport">
+		select video_id, pidcard, video_name, video_path, nir_video_path, video_size, status, created_at as createdAts, updated_at as updatedAts, test_number, test_number_name from emotion_video;
+	</select>
+	<!--	数据导入 插入数据-->
+	<insert id="insertIntoEmotionVideo">
+		INSERT INTO emotion_video(video_id, pidcard, video_name, video_path, nir_video_path, video_size, status, created_at, updated_at, test_number, test_number_name)
+		VALUES (#{videoId},#{pidcard},#{videoName},#{videoPath},#{nirVideoPath},#{videoSize}, #{status},#{createdAts},#{updatedAts},#{testNumber},#{testNumberName})
+	</insert>
+	<!--    数据导入 更新数据	/-->
+	<update id="updateEmotionVideo" parameterType="java.lang.String">
+		UPDATE emotion_video
+		SET pidcard=#{pidcard},video_name=#{videoName},video_path=#{videoPath},nir_video_path=#{nirVideoPath},video_size=#{videoSize}, status = #{status},created_at=#{createdAts},updated_at=#{updatedAts},test_number=#{testNumber},test_number_name=#{testNumberName}
+		where video_id= #{videoId}
+	</update>
+	
+	<select id="findEmotionVideoIdByVideoId" parameterType="java.lang.String" resultType="com.jeesite.modules.export.entity.EmotionVideoExport">
+		select * from emotion_video
+		where video_id= #{videoId}
+	</select>
+</mapper>

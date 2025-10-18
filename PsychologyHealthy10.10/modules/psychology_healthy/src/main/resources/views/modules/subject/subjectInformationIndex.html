@@ -1,0 +1,288 @@
+<% layout('/layouts/default.html', {title: '部职别管理', libs: ['layout','zTree']}){ %>
+<style>
+    input[type="text"]{
+        border:0;
+        outline:0;
+        border: solid 1px #494640;
+        box-shadow: 0 0 10px #3c8dbc;
+        border-radius: 4px;
+        background-color:transparent;
+        caret-color: #ffffff;   /* 光标颜色 */
+        /*width: 280px;*/
+        height: 30px;
+        color: #d7e4ed;
+    }
+    input[type="text"]:focus{
+        outline: 1px solid #39949b;
+    }
+    .btnSelfConfirm {
+        width: 80px;
+        /*height: 100%;*/
+        border:0;
+        border-radius: 22px;
+        background-color:#494640;
+        box-shadow: 0 0 15px #97bdd4;
+        color:#FFFFFF;
+        font-size: 15px;
+        margin-left: 20%;
+        margin-top: 10%;
+    }
+    .btnSelfConfirm {
+        cursor: pointer; /* 显示鼠标指针为手型 */
+    }
+    .btnSelfConfirm:active {
+        transform: translateY(2px); /* 按下时按钮向下移动2px */
+    }
+</style>
+<div class="ui-layout-west">
+    <div class="main-content">
+        <div class="box box-main">
+            <div class="box-header">
+                <div class="box-title">
+                    <i class="fa icon-grid"></i> ${text('部别')}
+                </div>
+                <div class="box-tools pull-right">
+<!--                    <% if(hasPermi('sys:office:edit')){ %>-->
+<!--                    <button type="button" class="btn btn-box-tool addTabPage" data-href="${ctx}/sys/office/list" title="${text('机构管理')}"><i class="fa fa-edit"></i></button>-->
+<!--                    <% } %>-->
+<!--                    <button type="button" class="btn btn-box-tool" id="btnAdd" title="${text('新增部别')}"><i class="fa fa-plus"></i></button>-->
+<!--                    <button type="button" class="btn btn-box-tool addTabPage" onclick="window.location.href='${ctx}/sys/company/form?parentCode=';" title="${text('新增任务')}">-->
+<!--                        <i class="fa fa-plus"></i>-->
+<!--                    </button>-->
+                    <a href="${ctx}/sys/company/form?parentCode=" class="btn btn-box-tool addTabPage" title="${text('新增任务')}">
+                        <i class="fa fa-plus"></i>
+                    </a>
+                    <button type="button" class="btn btn-box-tool" id="btnExpandw" title="${text('展开')}" ><i class="fa fa-chevron-up"></i></button>
+                    <button type="button" class="btn btn-box-tool" id="btnCollapse" title="${text('折叠')}"><i class="fa fa-chevron-down"></i></button>
+                    <button type="button" class="btn btn-box-tool" id="btnRefresh" title="${text('刷新')}"><i class="fa fa-refresh"></i></button>
+                </div>
+            </div>
+            <div class="ui-layout-content">
+                <div id="tree" class="ztree">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- 遮罩层和弹出框 -->
+<div id="overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000;">
+    <div style="width:400px;height: 300px; background:#1a1a1a; padding:20px; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%);">
+        <label for="positionInput" style="color: #FFFFFF; display: block;margin-top: 5%; font-size: 17px;">部别名称:</label>
+        <input type="text" id="positionInput" name="positionInput" style="width: 350px; display: block; margin-bottom: 10px;background-color: #1a1a1a;">
+        <button id="confirmBtn" class="btnSelfConfirm" style="background-color: #1e5edb;">确认</button>
+        <button id="cancelBtn" class="btnSelfConfirm">取消</button>
+    </div>
+</div>
+<div class="ui-layout-center">
+    <iframe id="mainFrame" name="mainFrame" class="ui-layout-content p0"
+            src="${ctx}/subject/subjectInformation/list"></iframe>
+</div>
+<% } %>
+<script src="${ctxStatic}/js/sweetalert2.js"></script>
+<script src="${ctxStatic}/js/toastr.min.js"></script>
+<link href="${ctxStatic}/css/toastr.min.css" rel="stylesheet">
+<script>
+    // 显示遮罩层和对话框
+    // document.getElementById('btnAdd').addEventListener('click', function() {
+    //     overlay.style.display = 'block';
+    //     document.getElementById('positionInput').value = ''; // 清空输入框
+    // });
+    // 隐藏遮罩层和对话框
+    // function closeOverlay() {
+    //     overlay.style.display = 'none';
+    // }
+    // document.getElementById('cancelBtn').addEventListener('click', closeOverlay);
+    // document.getElementById('confirmBtn').addEventListener('click', function() {
+    //     // 检查输入框是否为空
+    //     if (document.getElementById('positionInput').value.trim() === '') {
+    //         toastr.error("部别名称不能为空！");
+    //         return;
+    //     }
+    //     // 发送数据到后端
+    //     // $.ajax({
+    //     //     url: '${ctx}/test/testNumber/insertTestNumberInformation?testNumberName='+ taskInput.value + '&department=' +department +'&departmentsName=' +departmentsName,
+    //     //     type: 'POST',
+    //     //     success: function(response) {
+    //     //         toastr.success("部门添加成功！")
+    //     //         closeOverlay();
+    //     //         // 刷新页面
+    //     //         $('#tree').empty();
+    //     //         treeLoad()
+    //     //     },
+    //     //     error: function(xhr, status, error) {
+    //     //         toastr.error("部门添加失败！");
+    //     //     }
+    //     // });
+    // });
+    // 获取元素
+    // const overlay = document.getElementById('overlay');
+    // const cancelBtn = document.getElementById('cancelBtn');
+    // const confirmBtn = document.getElementById('confirmBtn');
+    // const taskInput = document.getElementById('taskInput');
+    // const ppositionName = document.getElementById('ppositionName')
+
+
+    // 初始化布局
+    $('body').layout({
+        west__initClosed: $(window).width() <= 767, // 是否默认关闭
+        west__size: window.lang == 'en' ? 215 : 200
+    });
+    //# // 主页框架
+    var win = $("#mainFrame")[0].contentWindow;
+    let aTag = null;
+    // 树结构初始化加载
+    var setting = {
+        view: { selectedMulti: false },
+        data: { key: { title: "title" }, simpleData: { enable: true } },
+        async: {
+            enable: true,
+            autoParam: ["id=parentCode"],
+            url: "${ctx}/sys/company/treeData"
+        },
+        callback: {
+            onClick: function(event, treeId, treeNode) {
+                tree.expandNode(treeNode);
+                //win.$('button[type=reset]').click();
+                win.$('#pposition').val(treeNode.id);
+                win.$('#ppositionName').val(treeNode.name);
+                // win.$('#officeName').val(treeNode.name);
+                console.log(treeNode)
+                win.page(1);
+            },
+            onRightClick: function(event, treeId, treeNode) {
+
+                showContextMenu(event.clientX, event.clientY, treeId, treeNode);
+            }
+        }
+    }, tree, loadTree = function() {
+        js.ajaxSubmit(setting.async.url + "?___t=" + new Date().getTime(), {
+            // ctrlPermi:'${ctrlPermi}'/*1拥有的权限 2管理的权限*/,
+            parentCode: '${parameter.parentCode!}'
+        }, function(data) {
+            tree = $.fn.zTree.init($("#tree"), setting, data);
+            var level = -1, nodes;
+            while (++level <= 1) {
+                nodes = tree.getNodesByParam("level", level);
+                if (nodes.length > 10) { break; }
+                for (var i = 0; i < nodes.length; i++) {
+                    tree.expandNode(nodes[i], true, false, false);
+                }
+            }
+        }, null, null, js.text('loading.message'));
+    };
+
+    function showContextMenu(x, y, treeId, treeNode) {
+        var flag = 0;
+        // 首先移除之前可能存在的上下文菜单
+        $('#contextMenu').remove();
+        // 创建上下文菜单
+        var contextMenu = $('<div id="contextMenu" style="display: flex; border-radius: 4px; flex-direction: column; position: absolute; top: ' + y + 'px; left: ' + x + 'px; border: 1px solid #ccc; background-color: #fff; padding: 5px;"></div>');
+        // 添加按钮到上下文菜单
+        // actions.push('<a href="${ctx}/sys/company/form?parentCode='+treeNode.id+'" class="btnList addTabPage" title="${text("新增下级公司")}">新增节点</a>');
+        var addButton = $('<a style="color: #8B8589;" href="${ctx}/sys/company/form?parentCode='+treeNode.id+'" class="btnList addTabPage" title="${text("新增下级部别")}"><i class="fa fa-plus-square"></i><span style="margin-left: 5px;">新增部别</a>').on('click', function() {
+            flag=1;
+        });
+        var changeButton = $('<a style="color: #8B8589;" href="${ctx}/sys/company/form?companyCode='+treeNode.code+'" class="btnList addTabPage" title="${text("修改部别")}"><i class="fa fa-pencil"></i><span style="margin-left: 5px;">修改部别</a>').on('click', function() {
+            // changeNode(treeId, treeNode); // 在这里传递 nodeId
+            flag=1;
+        });
+        var deleteButton = $('<button style="border: none;padding: 0;background-color: white;color: #8B8589;"><i class="fa fa-trash-o"></i><span style="margin-left: 5px;">删除部别</button>').on('click', function() {
+            deleteInfo(treeNode);
+        });
+
+        // 将按钮添加到上下文菜单中
+        contextMenu.append(addButton).append(changeButton).append(deleteButton);
+
+
+        // 将上下文菜单添加到 body 中
+        $('body').append(contextMenu);
+
+        // 绑定文档点击事件来隐藏上下文菜单
+        // $(document).on('click', function(e) {
+        //     if (!$(e.target).closest('#contextMenu').length) {
+        //         $('#contextMenu').hide();
+        //         if(flag === 1){
+        //             location.reload();
+        //             flag = 0;
+        //         }
+        //
+        //     }
+        // });
+        // 监听全局点击事件，隐藏菜单
+        document.addEventListener('click', function(event) {
+            $('#contextMenu').hide();
+        });
+    }
+    loadTree();
+    function deleteInfo(treeNode){
+        var companyCode = treeNode.code;
+        var companyName =  treeNode.name;
+        var flag;
+        $.ajax({
+            url: '${ctx}/subject/subjectInformation/findPersonOfPosition?companyCode='+companyCode ,
+            type: 'POST',
+            success: function(data) {
+                console.log(data)
+                flag = data;
+                if( flag !== "0"){
+                    Swal.fire({
+                        title: '提示',
+                        text: '此部门包含人员信息，请先将里面的人员信息修改至其他部门',
+                        icon: 'warning',
+                        showCancelButton: false, // 可选
+                        confirmButtonText: '确定'
+                        // 没有.then()调用，因为不需要处理确认后的结果
+                    });
+
+                }else{ deletes(treeNode)}
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+                console.error('There was a problem with the AJAX operation:', textStatus, errorThrown);
+            }
+        });
+
+    }
+function deletes(treeNode){
+    var companyCode = treeNode.code;
+    var companyName =  treeNode.name;
+    console.log('shanchu ')
+    $.ajax({
+        url: '${ctx}/emotion/emotionResult/deleteByCompanyCode?companyCode='+companyCode+'&companyName='+companyName ,
+        // url: '${ctx}/sys/company/delete?companyCode='+companyCode ,
+        type: 'POST',
+        success: function(data) {
+            location.reload();
+        },
+        error: function(jqXHR, textStatus, errorThrown) {
+            console.error('There was a problem with the AJAX operation:', textStatus, errorThrown);
+        }
+    });
+    }
+    //# // 工具栏按钮绑定
+    $('#btnExpand').click(function(){
+        tree.expandAll(true);
+        $(this).hide();
+        $('#btnCollapse').show();
+    });
+    $('#btnCollapse').click(function(){
+        tree.expandAll(false);
+        $(this).hide();
+        $('#btnExpand').show();
+    });
+    $('#btnRefresh').click(function(){
+        loadTree();
+    });
+    //当增改任务完成后自动刷新页面
+    window.addEventListener('storage', function(event) {
+        if (event.key === 'refreshFlag') {
+            setTimeout(loading,500)
+        }
+    })
+    function loading(){
+        loadTree();
+    }
+    //调用子页分页函数
+    function page(){
+        win.page();
+    }
+</script>

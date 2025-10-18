@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jeesite.modules.emotion.dao.EmotionParamDao">
+	
+	<!-- 查询数据
+	<select id="findList" resultType="EmotionParam">
+		SELECT ${sqlMap.column.toSql()}
+		FROM ${sqlMap.table.toSql()}
+		<where>
+			${sqlMap.where.toSql()}
+		</where>
+		ORDER BY ${sqlMap.order.toSql()}
+	</select> -->
+
+	<!--	人员管理界面详细:返回群体建模范围-->
+	<select id="findIndicators"  resultType="com.jeesite.modules.emotion.entity.EmotionParam">
+		SELECT *
+		FROM emotion_param
+	</select>
+</mapper>

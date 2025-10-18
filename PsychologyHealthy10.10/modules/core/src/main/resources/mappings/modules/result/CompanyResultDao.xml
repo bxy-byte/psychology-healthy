@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jeesite.modules.result.dao.CompanyResultDao">
+	
+	<!-- 查询数据
+	<select id="findList" resultType="CompanyResult">
+		SELECT ${sqlMap.column.toSql()}
+		FROM ${sqlMap.table.toSql()}
+		<where>
+			${sqlMap.where.toSql()}
+		</where>
+		ORDER BY ${sqlMap.order.toSql()}
+	</select> -->
+	<select id="findCompanyForm" resultType="com.jeesite.modules.result.entity.CompanyResult">
+		select company_code,parent_code,parent_codes,tree_sort,tree_sorts,tree_leaf,tree_level,tree_names,view_code,company_name,full_name,area_code,status,create_by,create_date as createDates,update_by,update_date as updateDates,remarks,corp_code,corp_name from js_sys_company
+	</select>
+
+	<insert id="batchSave">
+		insert into js_sys_company (company_code, parent_code, parent_codes, tree_sort, tree_sorts, tree_leaf, tree_level, tree_names,view_code, company_name, full_name, area_code, status, create_by, create_date, update_by, update_date, remarks, corp_code, corp_name)
+		values (#{companyCode},#{parentCode},#{parentCodes},#{treeSort},#{treeSorts},#{treeLeaf},#{treeLevel},#{treeNames},#{viewCode},#{companyName},#{fullName},#{areaCode},#{status},#{createBy},#{createDates},#{updateBy},#{updateDates},#{remarks},#{corpCode},#{corpName})
+	</insert>
+
+	<update id="batchUpdate">
+		UPDATE js_sys_company set parent_code=#{parentCode},parent_codes=#{parentCodes},tree_sort=#{treeSort},
+								  tree_sorts=#{treeSorts},tree_leaf=#{treeLeaf},tree_level=#{treeLevel},tree_names=#{treeNames},
+								  view_code=#{viewCode},company_name=#{companyName},full_name=#{fullName},area_code=#{areaCode},
+								  status=#{status},create_by=#{createBy},create_date=#{createDates},update_by=#{updateBy},
+								  update_date=#{updateDates},remarks=#{remarks},corp_code=#{corpCode},corp_name=#{corpName}
+		WHERE company_code=#{companyCode}
+	</update>
+
+	<select id="findResultByCompanyCode" resultType="com.jeesite.modules.sys.entity.Company">
+		select * FROM js_sys_company
+		where company_code = #{companyCode}
+	</select>
+</mapper>

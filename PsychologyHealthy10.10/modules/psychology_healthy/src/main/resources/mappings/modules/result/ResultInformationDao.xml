@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jeesite.modules.result.dao.ResultInformationDao">
+	
+	<!-- 查询数据
+	<select id="findList" resultType="ResultInformation">
+		SELECT ${sqlMap.column.toSql()}
+		FROM ${sqlMap.table.toSql()}
+		<where>
+			${sqlMap.where.toSql()}
+		</where>
+		ORDER BY ${sqlMap.order.toSql()}
+	</select> -->
+
+	<select id="findResultInformationByLevel" resultType="com.jeesite.modules.result.entity.ResultInformation">
+		select e.m_id,e.pidcard,s.pic_path,s.id_pic_path,s.nir_pic_path,s.face_feature,s.pname,s.age,s.pgender,s.pposition,s.pposition_name,e.created_at,
+		s.psychology_bmax,s.psychology_bmin,s.tracking_bmax,s.tracking_bmin,s.aggression_bmax,s.aggression_bmin,s.stress_bmax,s.stress_bmin,s.tension_bmax,
+		s.tension_bmin,s.fatigue_bmax,s.fatigue_bmin,s.charm_bmax,s.charm_bmin,s.energy_bmax,s.energy_bmin,s.regulation_bmax,s.regulation_bmin,s.depression_bmax,
+		s.depression_bmin,s.annotation,s.annotation_at,s.annotation_type,s.modeling_status,s.modeling_at,e.video_id,e.alarm_status,e.psychology,e.psychology_status,
+		e.tracking,e.aggression_status,e.stress_m,e.stress_status,e.tension_m,e.aggression_m,e.fatigue_status,e.fatigue,e.tension_status,e.charm_m,e.tension_status,
+		e.charm_status,e.energy_status,e.regulation_m,e.regulation_status,e.depression_m,e.energy_m,e.depression_status,e.oxygen,e.is_upload,e.heart_rate,
+		e.test_number,e.test_number_name from emotion_result e left join subject_information s on e.pidcard=s.pidcard
+		<where>
+			pposition IN
+			<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+				#{sid}
+			</foreach>
+			<choose>
+				<when test="size != 0">
+					AND test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+			<choose>
+				<when test="gender != ''">
+					AND s.pgender = #{gender}
+				</when>
+			</choose>
+			<choose>
+				<when test="pname != ''">
+					AND s.pname = #{pname}
+				</when>
+			</choose>
+			<choose>
+				<when test="pidcard != ''">
+					AND e.pidcard = #{pidcard}
+				</when>
+			</choose>
+			<choose>
+				<when test="age != 'null'">
+					AND s.age = #{age}
+				</when>
+			</choose>
+			<choose>
+				<when test="alarmStatus != null">
+					AND e.alarm_status = #{alarmStatus}
+				</when>
+			</choose>
+			<choose>
+				<when test="psychologyStatus != null">
+					AND e.psychology_status = #{psychologyStatus}
+				</when>
+			</choose>
+		</where>
+		limit #{pageNo},20
+	</select>
+</mapper>

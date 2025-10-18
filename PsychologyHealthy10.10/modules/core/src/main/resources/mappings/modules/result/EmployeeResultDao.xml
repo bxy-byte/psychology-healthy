@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jeesite.modules.result.dao.EmployeeResultDao">
+	
+	<!-- 查询数据
+	<select id="findList" resultType="EmployeeResult">
+		SELECT ${sqlMap.column.toSql()}
+		FROM ${sqlMap.table.toSql()}
+		<where>
+			${sqlMap.where.toSql()}
+		</where>
+		ORDER BY ${sqlMap.order.toSql()}
+	</select> -->
+	<select id="findEmployeeForm" resultType="com.jeesite.modules.result.entity.EmployeeResult">
+		select * from js_sys_employee
+	</select>
+
+	<!--
+	* @Description: 防止添加数据时，出现将已有的数据错该，已有的进行更新，没有的进行添加
+	* @param null null:
+	* @return:
+	* @Author: 杜浩翔
+	* @Date:  10:59
+	-->
+	<insert id="batchEmployeeSave">
+		insert into js_sys_employee (emp_code, emp_name, emp_name_en, emp_no, office_code, office_name, company_code, company_name, status, create_by, create_date, update_by, update_date, remarks,corp_code,corp_name)
+		values (#{empCode},#{empName},#{empNameEn},#{empNo},#{officeCode},#{officeName},#{companyCode},#{companyName},#{status},#{createBy},NOW(),#{updateBy},NOW(),#{remarks},#{corpCode},#{corpName})
+	</insert>
+
+	<update id="batchEmployeeUpdate">
+		UPDATE js_sys_employee set emp_name=#{empName}, emp_name_en=#{empNameEn}, emp_no=#{empNo},
+								  office_code=#{officeCode}, office_name=#{officeName}, company_code=#{companyCode}, company_name=#{companyName},
+								  status=#{status}, create_by=#{createBy}, create_date=NOW(), update_by=#{updateBy},
+								  update_date=NOW(), remarks=#{remarks},corp_code=#{corpCode},corp_name=#{corpName}
+		WHERE emp_code=#{empCode}
+	</update>
+
+	<select id="findResultByEmployeeCode" resultType="com.jeesite.modules.result.entity.EmployeeResult">
+		select * FROM js_sys_employee
+		where emp_code = #{empCode}
+	</select>
+</mapper>

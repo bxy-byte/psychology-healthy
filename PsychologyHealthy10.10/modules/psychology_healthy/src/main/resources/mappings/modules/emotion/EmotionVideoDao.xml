@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jeesite.modules.emotion.dao.EmotionVideoDao">
+	
+	<!-- 查询数据
+	<select id="findList" resultType="EmotionVideo">
+		SELECT ${sqlMap.column.toSql()}
+		FROM ${sqlMap.table.toSql()}
+		<where>
+			${sqlMap.where.toSql()}
+		</where>
+		ORDER BY ${sqlMap.order.toSql()}
+	</select> -->
+	<!--查询对无效视频数量-->
+	<select id="getTheNumberOfInvalidVideos" resultType="java.lang.Integer">
+		SELECT COALESCE(count(video_id),0) as num
+		FROM emotion_video e left join subject_information si on e.pidcard = si.pidcard
+		<where>
+			e.status = 3
+			<choose>
+				<when test="size != 0">
+					AND e.test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+			<choose>
+				<when test="type == 'part'">
+					AND si.pposition IN
+					<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+						#{sid}
+					</foreach>
+				</when>
+			</choose>
+			<choose>
+				<when test="gender != 'null'">
+					AND si.pgender = #{gender}
+				</when>
+			</choose>
+			<choose>
+				<when test="startAge != 'null' and endAge != 'null'">
+					AND si.age between #{startAge} and #{endAge}
+				</when>
+			</choose>
+			<choose>
+				<when test="startDate != 'null' and endDate != 'null'">
+					AND e.created_at between #{startDate} and #{endDate}
+				</when>
+			</choose>
+		</where>
+	</select>
+
+	<!--查询对应身份证是否存在无效视频-->
+	<select id="findInvalidVideoByPidCard" parameterType="java.lang.String" resultType="java.lang.String">
+		SELECT video_id
+		FROM emotion_video
+		WHERE pidcard = #{pidCard} AND status = 3
+	</select>
+
+	<!--更新数据-->
+	<update id="updateEmotionVideoByPidCard">
+		UPDATE emotion_video
+		SET video_name = #{videoName}, video_path= #{videoPath}, nir_video_path = #{nirVideoFilePath},status = 0,video_size= #{videoSize},video_id = #{newVideoId}, updated_at=NOW()
+		WHERE video_id = #{oldVideoId}
+	</update>
+
+	<!--添加数据-->
+	<insert id="insertIntoEmotionVideo" parameterType="java.lang.String">
+		INSERT INTO emotion_video (video_name, video_id, video_path , status, video_size, created_at, pidcard, nir_video_path, test_number, test_number_name)
+		VALUES (#{videoName}, UNIX_TIMESTAMP(NOW()), #{videoPath}, 0, #{videoSize}, NOW(),#{pidCard},#{nir_video_path},#{testNumber},#{testNumberName})
+	</insert>
+
+	<!--无效视频-->
+	<select id="findInformationByInvalidVideo" resultType="com.jeesite.modules.subject.entity.VideoSubject">
+		SELECT si.pname,si.pgender,si.pposition,e.video_id,si.pposition_name,e.test_number,e.test_number_name,e.pidcard,e.created_at,si.sid,si.age
+		FROM emotion_video e right join subject_information si on e.pidcard = si.pidcard
+		<where>
+			e.status = 3
+			<choose>
+				<when test="size != 0">
+					AND e.test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+			<choose>
+				<when test="type == 'part'">
+					AND si.pposition IN
+					<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+						#{sid}
+					</foreach>
+				</when>
+			</choose>
+			<choose>
+				<when test="gender != 'null'">
+					AND si.pgender = #{gender}
+				</when>
+			</choose>
+			<choose>
+				<when test="startAge != 'null' and endAge != 'null'">
+					AND si.age between #{startAge} and #{endAge}
+				</when>
+			</choose>
+			<choose>
+				<when test="startDate != 'null' and endDate != 'null'">
+					AND e.created_at between #{startDate} and #{endDate}
+				</when>
+			</choose>
+		</where>
+	</select>
+
+
+	<!--	查看视频路径-->
+	<select id="findVideoPathByPidCard" parameterType="java.lang.String" resultType="com.jeesite.modules.emotion.entity.EmotionVideo">
+		SELECT *
+		FROM emotion_video
+		WHERE video_id = #{videoId}
+	</select>
+
+	<!--
+	* @Description: 从EmotionVideo中删除vidoe-id这一行的数据
+	* @param null null: java.lang.String
+	* @Author: 杜浩翔
+	* @Date:  21:52
+	-->
+	<select id="deleteVideoIdFromEmotionVideo" parameterType="java.lang.String" >
+		DELETE FROM emotion_video WHERE video_id = #{videoId}
+	</select>
+
+	<select id="findVideoStatusByDate" resultType="com.jeesite.modules.subject.entity.VideoSubject">
+		select e.*,si.* from emotion_video e left join subject_information si on e.pidcard = si.pidcard
+		where e.created_at between #{startDate} and #{endDate}
+		and si.pposition in
+		<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+			#{sid}
+		</foreach>
+        and e.test_number = #{testnumber}
+		order by e.status desc
+	</select>
+
+	<select id="findListOfTestingPersonnelPidCard" resultType="java.lang.String">
+		select e.pidcard from emotion_video e left join subject_information si on e.pidcard = si.pidcard
+		where e.test_number = #{testNumber}
+	</select>
+
+	<select id="findListOfAllPerson" resultType="com.jeesite.modules.subject.entity.VideoSubject">
+		select si.pname,si.pidcard,si.pposition,si.pposition_name
+		from subject_information si
+		where si.pposition in
+		<foreach collection="departments" item="sid" index="index" open="(" close=")" separator=",">
+			#{sid}
+		</foreach>
+	</select>
+
+	<select id="findListOfTestingPersonnel" resultType="com.jeesite.modules.subject.entity.VideoSubject">
+		select si.pname,e.pidcard,si.pposition,si.pposition_name,e.test_number,e.test_number_name,e.created_at,e.status from emotion_video e left join subject_information si on e.pidcard = si.pidcard
+		where e.test_number = #{testnumber}
+	</select>
+
+	<select id="findEmotionVideoByVideoId" parameterType="java.lang.String" resultType="com.jeesite.modules.emotion.entity.EmotionVideo">
+		select * from emotion_video
+		where video_id = #{videoId}
+	</select>
+</mapper>

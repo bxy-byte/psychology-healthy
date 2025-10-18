@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jeesite.modules.face.dao.FaceInformationDao">
+	
+	<!-- 查询数据
+	<select id="findList" resultType="FaceInformation">
+		SELECT ${sqlMap.column.toSql()}
+		FROM ${sqlMap.table.toSql()}
+		<where>
+			${sqlMap.where.toSql()}
+		</where>
+		ORDER BY ${sqlMap.order.toSql()}
+	</select> -->
+	<insert id="insertInfo">
+		insert into center_point (id,last_face_x,last_face_y,Rolls)
+		values (#{id}, #{faceX}, #{faceY}, #{roll})
+	</insert>
+	<update id="updateInfo" >
+		update center_point set last_face_x = #{faceX},last_face_y =  #{faceY},Rolls=#{roll}
+		where id = #{id}
+	</update>
+
+	<select id="findInfo" resultType="java.lang.String">
+		Select id
+		FROM center_point
+		WHERE id = #{id};
+	</select>
+	<select id="findRoll" resultType="java.lang.Float">
+		Select Rolls
+		FROM center_point
+		WHERE id = #{id};
+	</select>
+	<select id="findX" resultType="java.lang.Float">
+		Select last_face_x
+		FROM center_point
+		WHERE id = #{id};
+	</select>
+	<select id="findY" resultType="java.lang.Float">
+		Select last_face_y
+		FROM center_point
+		WHERE id = #{id};
+	</select>
+</mapper>

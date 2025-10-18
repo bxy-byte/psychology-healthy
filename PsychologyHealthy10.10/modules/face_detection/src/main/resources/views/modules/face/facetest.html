@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<!--
+* @Description: 
+* @param null null: 
+* @return: 
+* @Author: ztf
+* @Date: 2024/4/12 20:47
+-->
+<button id="button1">
+    识别
+</button>
+<button id="button2">
+    检测
+</button>
+<button id="button3">
+    初始化
+</button>
+<button id="button4">
+    账号等级测试
+</button>
+<button id="button5">
+    任务列表
+</button>
+<input type="file" id="fileInput" style="display: none;">
+<button id="uploadButton" style="width: 150px; height: 40px">上传文件</button>
+<input type="file" id="fileInputTest" style="display: none;">
+<button id="uploadButtonTest" style="width: 150px; height: 40px">上传文件测试</button>
+<input type="file" id="fileInputTestVideo" style="display: none;">
+<button id="uploadButtonTestVideo" style="width: 150px; height: 40px">上传视频测试</button>
+</body>
+<!--<video id="img" muted="muted" autoplay="autoplay" loop controls="controls"-->
+<!--       src="${ctx}/emotion/emotionVideo/findVideoPathByPidCard?videoId = 张腾飞_1716460133592">-->
+<!--</video>-->
+
+<video id="img" muted="muted" autoplay="autoplay" loop controls="controls">
+    Your browser does not support the video tag.
+</video>
+<button id="playButton">Play Video</button>
+
+</html>
+
+<script>
+    // 使用JavaScript为video标签的src属性赋值，并带参数
+    const video = document.getElementById('img');
+
+    // 设置按钮通过按钮播放视频
+    const playButton = document.getElementById('playButton'); // 假设按钮的id为playButton
+    playButton.addEventListener('click', function() {
+        video.src = `${ctx}/emotion/emotionVideo/findVideoPathByPidCard?videoId=张腾飞_1716460133592`;
+
+        // video.play();
+    });
+</script>
+
+<!-- jQuery文件。务必在bootstrap.min.js 之前引入 -->
+<script src="/js/static/jquery/jquery-3.7.0.min.js"></script>
+<script>
+    document.getElementById("button1").addEventListener("click", function() {
+        console.log("123")
+        // test
+        $.ajax({
+            type: "POST",
+            url: "${ctx}/face/faceWeb/faceRecognition",
+            dataType: "json",
+            success: function(response) {
+                console.log(response)
+            },
+            error: function(xhr, status, error) {
+                console.log("请求失败: " + error);
+            }
+        });
+    });
+    document.getElementById("button2").addEventListener("click", function() {
+        console.log("123")
+        // test
+        $.ajax({
+            type: "POST",
+            url: "${ctx}/face/faceWeb/captureVideoToWeb",
+            dataType: "json",
+            success: function(response) {
+                console.log(response)
+            },
+            error: function(xhr, status, error) {
+                console.log("请求失败: " + error);
+            }
+        });
+    });
+    document.getElementById("button3").addEventListener("click", function() {
+        console.log("123")
+        // test
+        $.ajax({
+            type: "POST",
+            url: "${ctx}/face/faceWeb/initFacePro",
+            dataType: "json",
+            success: function(response) {
+                console.log(response)
+            },
+            error: function(xhr, status, error) {
+                console.log("请求失败: " + error);
+            }
+        });
+    });
+
+    document.getElementById("button5").addEventListener("click", function() {
+        // test
+        $.ajax({
+            type: "POST",
+            url: "${ctx}/test/testNumber/findTestNumberByLimit",
+            dataType: "json",
+            success: function(response) {
+                console.log(response)
+            },
+            error: function(xhr, status, error) {
+                console.log("请求失败: " + error);
+            }
+        });
+    });
+
+    document.getElementById("button4").addEventListener("click", function() {
+        console.log("123")
+        // test
+        $.ajax({
+            type: "POST",
+            url: "${ctx}/emotion/emotionResult/findCompanyList",
+            dataType: "json",
+            success: function(response) {
+                console.log(response)
+            },
+            error: function(xhr, status, error) {
+                console.log("请求失败: " + error);
+            }
+        });
+    });
+
+    const uploadButtonTest = document.getElementById('uploadButtonTest');
+    const fileInputTest = document.getElementById('fileInputTest');
+    uploadButtonTest.addEventListener('click', () => {
+        fileInputTest.click();
+    });
+
+    fileInputTest.addEventListener('change', () => {
+        const file = fileInput.files[0];
+        const formData = new FormData();
+        formData.append('multipartFile', file);
+
+        // 发送文件到后台
+        $.ajax({
+            url: '${ctx}/subject/excelImport/excelImportTest',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                console.log('上传文件')
+            },
+            error: function(error) {
+                // 处理上传失败的逻辑
+            }
+        });
+    });
+
+    const uploadButton = document.getElementById('uploadButton');
+    const fileInput = document.getElementById('fileInput');
+    uploadButton.addEventListener('click', () => {
+        fileInput.click();
+    });
+
+    fileInput.addEventListener('change', () => {
+        const file = fileInput.files[0];
+        const formData = new FormData();
+        formData.append('multipartFile', file);
+
+        // 发送文件到后台
+        $.ajax({
+            url: '${ctx}/face/faceInformation/excelImport',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                console.log('上传文件')
+            },
+            error: function(error) {
+                // 处理上传失败的逻辑
+            }
+        });
+    });
+
+    const uploadButtonTestVideo = document.getElementById('uploadButtonTestVideo');
+    const fileInputTestVideo = document.getElementById('fileInputTestVideo');
+    uploadButtonTestVideo.addEventListener('click', () => {
+        fileInputTestVideo.click();
+    });
+
+    fileInputTestVideo.addEventListener('change', () => {
+        const file = fileInputTestVideo.files[0];
+        const formData = new FormData();
+        formData.append('multipartFile', file);
+
+        // 发送文件到后台
+        $.ajax({
+            url: '${ctx}/face/faceInformation/insert',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                console.log('上传文件')
+            },
+            error: function(error) {
+                // 处理上传失败的逻辑
+            }
+        });
+    });
+</script>

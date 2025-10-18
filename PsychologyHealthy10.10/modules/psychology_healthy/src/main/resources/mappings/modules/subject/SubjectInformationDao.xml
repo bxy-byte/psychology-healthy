@@ -1,0 +1,757 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jeesite.modules.subject.dao.SubjectInformationDao">
+
+    <!-- 查询数据
+    <select id="findList" resultType="SubjectInformation">
+        SELECT ${sqlMap.column.toSql()}
+        FROM ${sqlMap.table.toSql()}
+        <where>
+            ${sqlMap.where.toSql()}
+        </where>
+        ORDER BY ${sqlMap.order.toSql()}
+    </select> -->
+    <!-- 统计pidcard的不同值的数量 -->
+    <select id="countAllDistinctPidcard" resultType="java.lang.Integer">
+        SELECT COALESCE(count(DISTINCT pidcard), 0) as num
+        FROM subject_information
+    </select>
+
+    <select id="findNowPidcardCount" resultType="java.lang.Integer">
+        SELECT COALESCE(count( DISTINCT pidcard ),0) as num
+        FROM subject_information
+        <where>
+            created_at >= CURDATE()
+        </where>
+    </select>
+
+    <select id="findWeekPidcardCount" resultType="java.lang.Integer">
+        SELECT COALESCE(count( DISTINCT pidcard ),0) as num
+        FROM subject_information
+        <where>
+            created_at >= DATE_SUB(CURDATE(),INTERVAL 7 DAY)
+        </where>
+    </select>
+
+
+    <select id="findMonthCount" parameterType="java.lang.String"
+            resultType="com.jeesite.modules.subject.entity.SubjectInformation">
+        SELECT *
+        FROM subject_information
+        WHERE created_at between #{startTime}
+                  AND #{endTime}
+    </select>
+
+    <select id="findTwelveTestingInformation" resultType="com.jeesite.modules.subject.entity.SubjectInformation">
+        SELECT
+            MONTH (created_at) AS month,
+            COUNT (*) AS test_count
+        FROM subject_information
+        WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
+        GROUP BY MONTH (created_at)
+        ORDER BY MONTH (created_at);
+    </select>
+
+    <select id="findRangeTimeTestingInformation">
+        SELECT department,
+               COUNT(*) AS total_count,
+               SUM(CASE WHEN psychology_status = 0 THEN 1 ELSE 0 END) AS zc_count,
+               SUM(CASE WHEN psychology_status = 1 THEN 1 ELSE 0 END) AS bj_count,
+               SUM(CASE WHEN psychology_status = 2 THEN 1 ELSE 0 END) AS gz_count
+        FROM subject_information
+        WHERE created_at BETWEEN #{start_date} AND #{end_date}
+        GROUP BY department;
+    </select>
+
+    <!--回访次数-->
+    <select id="countDistinctPidcard" resultType="java.lang.Integer">
+        SELECT COALESCE(COUNT(DISTINCT pidcard), 0) AS num
+        FROM subject_information
+        <where>
+            annotation_type > 0
+        </where>
+    </select>
+
+    <update id="updateInfo">
+        update subject_information
+        set pname=#{pname},
+            age=#{page},
+            pgender=#{pgender},
+            pposition=#{pposition},
+            pposition_name=#{ppositionName},
+            pic_path=#{picPath},
+            id_pic_path=#{idPicPath},
+            face_feature=#{feature}
+        where pidcard = #{pidcard}
+    </update>
+
+    <insert id="insertInfo">
+        insert into subject_information (pname, age, pgender, pidcard, pposition, pposition_name, pic_path, id_pic_path, face_feature)
+        values (#{pname}, #{page}, #{pgender}, #{pidcard}, #{pposition}, #{ppositionName}, #{picPath}, #{idPicPath}, #{feature})
+    </insert>
+
+    <delete id="deleteByPidcardInSubjectInformation" parameterType="java.lang.String">
+        DELETE
+        FROM subject_information
+        WHERE pidcard = #{pidcard}
+    </delete>
+
+    <delete id="deleteBySidInEmotionParam" parameterType="java.lang.String">
+        DELETE
+        FROM emotion_param
+        WHERE sid = #{sid}
+    </delete>
+
+    <delete id="deleteByPidcardInEmotionVideo" parameterType="java.lang.String">
+        DELETE
+        FROM emotion_video
+        WHERE pidcard = #{pidcard}
+    </delete>
+
+    <delete id="deleteByVideoIdInEmotionResult" parameterType="java.lang.String">
+        DELETE
+        FROM emotion_result
+        WHERE video_id = #{video_id}
+    </delete>
+
+    <select id="findSidByPidcard" parameterType="java.lang.String" resultType="java.lang.String">
+        SELECT sid
+        FROM subject_information
+        WHERE pidcard = #{pidcard}
+    </select>
+
+    <select id="findVideoIdByPidcard" parameterType="java.lang.String" resultType="java.lang.String">
+        SELECT video_id
+        FROM emotion_video
+        WHERE pidcard = #{pidcard}
+    </select>
+
+    <select id="isEmpty" parameterType="java.lang.String" resultType="com.jeesite.modules.subject.entity.SubjectInformation">
+        SELECT *
+        FROM subject_information
+        WHERE pidcard = #{pidcard}
+    </select>
+
+    <select id="findInfoBytRangTimeAndStatus" parameterType="java.lang.String" resultType="com.jeesite.modules.subject.entity.SubjectInformation">
+        SELECT * FROM subject_information as s join emotion_result as e on e.pidcard = s.pidcard
+        WHERE e.created_at BETWEEN #{startDate} AND #{endDate}
+          AND e.psychology_status = #{psychologyStatus}
+    </select>
+
+    <select id="findInfoBytRangTimeAndAlarmStatus" parameterType="java.lang.String" resultType="com.jeesite.modules.subject.entity.SubjectInformation">
+        SELECT * FROM subject_information as s join emotion_result as e on e.pidcard = s.pidcard
+        WHERE e.created_at BETWEEN #{startDate} AND #{endDate}
+          AND e.alarm_status = #{alarmStatus}
+    </select>
+
+    <select id="findInfoBytRangTime" resultType="com.jeesite.modules.subject.entity.EmotionSubject">
+        SELECT e.*,s.*
+        FROM (   SELECT DISTINCT pidcard
+                 FROM emotion_result er
+                 where er.created_at between #{startDate} AND #{endDate}
+                <choose>
+                    <when test="size != 0">
+                        AND er.test_number IN
+                        <foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+                            #{testNumber}
+                        </foreach>
+                    </when>
+                </choose>
+             ) e left join subject_information as s on e.pidcard = s.pidcard
+        <where>
+            <choose>
+                <when test="type == 'part'">
+                    s.pposition IN
+                    <foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+                        #{sid}
+                    </foreach>
+                </when>
+            </choose>
+            <choose>
+                <when test="gender != 'null'">
+                    AND s.pgender = #{gender}
+                </when>
+            </choose>
+            <choose>
+                <when test="startAge != 'null' and endAge != 'null'">
+                    AND s.age between #{startAge} and #{endAge}
+                </when>
+            </choose>
+        </where>
+    </select>
+
+    <select id="findInfoNumberByType" resultType="java.lang.Integer">
+        SELECT COALESCE(count(DISTINCT e.pidcard),0) as num
+        FROM emotion_result e left join subject_information s on e.pidcard = s.pidcard
+        <where>
+            s.pposition IN
+            <foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+                #{sid}
+            </foreach>
+                <choose>
+                    <when test="size != 0">
+                        AND e.test_number IN
+                        <foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+                            #{testNumber}
+                        </foreach>
+                    </when>
+                </choose>
+                <choose>
+                    <when test="gender != 'null'">
+                        AND s.pgender = #{gender}
+                    </when>
+                </choose>
+                <choose>
+                    <when test="startDate != 'null' and endDate != 'null'">
+                        AND e.created_at between #{startDate} and #{endDate}
+                    </when>
+                </choose>
+                <choose>
+                    <when test="startAge != 'null' and endAge != 'null'">
+                        AND s.age between #{startAge} and #{endAge}
+                    </when>
+                </choose>
+        </where>
+    </select>
+    <!--
+    * @Description: 按类型返回测试人员名单，检测次数
+    * @param null null:
+    * @return:
+    * @Author: ztf
+    * @Update:
+    * @Date: 2024/4/28 11:25
+    -->
+
+    <select id="findDetailedListOfDetectionTimesByType" resultType="com.jeesite.modules.subject.entity.EmotionSubject">
+        SELECT e.*,si.*
+        FROM emotion_result e left join subject_information as si on e.pidcard = si.pidcard
+        <where>
+            e.created_at between #{startDate} AND #{endDate}
+            <choose>
+                <when test="size != 0">
+                    AND e.test_number IN
+                    <foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+                        #{testNumber}
+                    </foreach>
+                </when>
+            </choose>
+            <choose>
+                <when test="type == 'part'">
+                    AND si.pposition IN
+                    <foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+                        #{sid}
+                    </foreach>
+                </when>
+            </choose>
+            <choose>
+                <when test="gender != 'null'">
+                    AND si.pgender = #{gender}
+                </when>
+            </choose>
+            <choose>
+                <when test="startAge != 'null' and endAge != 'null'">
+                    AND si.age between #{startAge} and #{endAge}
+                </when>
+            </choose>
+        </where>
+    </select>
+
+    <select id="findEmotionResultNumberByPidcard" parameterType="java.lang.String" resultType="java.lang.Integer">
+        Select count(*) as num
+        FROM emotion_result
+        WHERE pidcard = #{pidcard};
+    </select>
+    
+    <update id="updateIndividualModelingData" parameterType="com.jeesite.modules.subject.entity.SubjectInformation">
+        update subject_information set modeling_status = 2,modeling_at = NOW()
+        where pidcard = #{pidcard}
+    </update>
+
+    <!--	通过身份证和性别返回人员所有信息-->
+    <select id="findGenderByPidcard" parameterType="java.lang.String" resultType="com.jeesite.modules.subject.entity.SubjectInformation">
+        SELECT *
+        FROM subject_information
+        WHERE pgender=#{pGender} and pidCard IN
+        <foreach
+                item="item" index="index" collection="pidCardlist" open="(" separator="," close=")">#{item}
+        </foreach>
+    </select>
+
+    <!--	通过身份证和年龄返回人员所有信息-->
+    <select id="findPageByPidCard" parameterType="java.lang.Integer" resultType="com.jeesite.modules.subject.entity.SubjectInformation">
+        SELECT *
+        FROM subject_information
+        WHERE age=#{page} and pidCard IN
+        <foreach
+                item="item" index="index" collection="pidCardlist" open="(" separator="," close=")">#{item}
+        </foreach>
+    </select>
+
+    <select id="showSubjectInfoList" parameterType="java.lang.String" resultType="com.jeesite.modules.subject.entity.SubjectInformation">
+        SELECT *
+        FROM subject_information
+    </select>
+
+    <update id="updateAnnotation">
+        update subject_information
+        set annotation=#{annotation},
+            annotation_type=#{annotationType}
+        where pidcard = #{pidCard}
+    </update>
+
+    <select id="find" resultType="com.jeesite.modules.subject.entity.EmotionSubject">
+        select e.*,si.*
+        from emotion_result e left join subject_information si on e.pidcard = si.pidcard
+        where e.pidcard = si.pidcard
+    </select>
+
+    <update id="updateFeature">
+        update subject_information set face_feature = #{feature} where pidcard = #{pidcard}
+    </update>
+
+    <!--人员管理界面:返回个人信息-->
+    <select id="findPersonInformation"  parameterType="java.lang.String" resultType="com.jeesite.modules.subject.entity.PersonnelManagement">
+        SELECT
+            si.pidcard,
+            si.pname,
+            si.age,
+            si.pgender,
+            si.pposition,
+            si.annotation_type,
+            si.modeling_status,
+            SUM(CASE WHEN e.psychology_status = 0 THEN 1 ELSE 0 END) AS normalCount,
+            SUM(CASE WHEN e.psychology_status = 1 THEN 1 ELSE 0 END) AS attentionCount,
+            SUM(CASE WHEN e.psychology_status = 2 THEN 1 ELSE 0 END) AS emphasisAttentionCount
+        FROM
+            subject_information si
+        JOIN
+            emotion_result e ON si.pidcard = e.pidcard
+        <where>
+            si.pidcard = #{pidcard}
+            <choose>
+                <when test="type == 'part'">
+                    AND si.pposition IN
+                    <foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+                        #{sid}
+                    </foreach>
+                </when>
+            </choose>
+            <choose>
+                <when test="size != 0">
+                    AND e.test_number IN
+                    <foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+                        #{testNumber}
+                    </foreach>
+                </when>
+            </choose>
+        </where>
+        group by si.pidcard, si.pname, si.age, si.pgender, si.pposition, si.annotation_type, si.modeling_status
+    </select>
+
+    <!--个人信息-->
+    <select id="findPerson" parameterType="java.lang.String" resultType="com.jeesite.modules.subject.entity.SubjectInformation">
+        SELECT *
+        FROM subject_information
+        WHERE pidcard = #{pidcard}
+    </select>
+
+    <!--回访人数，type=0，1，2分别返回一天内一周内和总数-->
+
+    <select id="findAnnotationByType"  resultType="java.lang.Integer">
+        SELECT
+        COALESCE(COUNT(*), 0) AS num
+        FROM subject_information s left join emotion_result e on e.pidcard=s.pidcard
+        WHERE s.annotation_at BETWEEN #{startDate} AND #{endDate}
+        AND s.annotation_type != 0
+        <choose>
+            <when test="levelType == 'part'">
+                AND s.pposition IN
+                <foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+                    #{sid}
+                </foreach>
+            </when>
+        </choose>
+        <choose>
+            <when test="size != 0">
+                AND e.test_number IN
+                <foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+                    #{testNumber}
+                </foreach>
+            </when>
+        </choose>
+    </select>
+
+    <!--回访人数详细名单，type=0，1，2分别返回一天内一周内和总数-->
+    <select id="findDetailedPersonnelListByType" resultType="com.jeesite.modules.subject.entity.SubjectInformation">
+        SELECT *
+        FROM subject_information
+        WHERE annotation_at BETWEEN #{startDate} AND #{endDate}
+        AND annotation_type != 0
+        <choose>
+            <when test="levelType == 'part'">
+                AND pposition IN
+                <foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+                    #{sid}
+                </foreach>
+            </when>
+        </choose>
+        <choose>
+            <when test="size != 0">
+                AND e.test_number IN
+                <foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+                    #{testNumber}
+                </foreach>
+            </when>
+        </choose>
+    </select>
+
+    <!--建模人数详细名单，type=0，1，2分别返回一天内一周内和总数-->
+    <select id="findDetailedPersonnelListByTypeAboutModeling" resultType="com.jeesite.modules.subject.entity.SubjectInformation">
+        SELECT *
+        FROM subject_information
+        WHERE modeling_at BETWEEN #{startDate} AND #{endDate}
+        AND modeling_status != 0
+        <choose>
+            <when test="levelType == 'part'">
+                AND pposition IN
+                <foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+                    #{sid}
+                </foreach>
+            </when>
+        </choose>
+        <choose>
+            <when test="size != 0">
+                AND test_number IN
+                <foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+                    #{testNumber}
+                </foreach>
+            </when>
+        </choose>
+    </select>
+
+    <!--建模人数，type=0，1，2分别返回一天内一周内和总数-->
+    <select id="findModelingByType" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+        SELECT
+        COALESCE(COUNT(*), 0) AS num
+        FROM subject_information s left join emotion_result e on e.pidcard=s.pidcard
+        WHERE s.modeling_at BETWEEN #{startDate} AND #{endDate}
+        AND s.modeling_status = 1
+        <choose>
+            <when test="levelType == 'part'">
+                AND s.pposition IN
+                <foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+                    #{sid}
+                </foreach>
+            </when>
+        </choose>
+        <choose>
+            <when test="size != 0">
+                AND e.test_number IN
+                <foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+                    #{testNumber}
+                </foreach>
+            </when>
+        </choose>
+    </select>
+
+    <!--批量导入：excel导入人员名单-->
+    <insert id="importPeopleInformation">
+        insert into subject_information(pname,pgender,pidcard,age,pposition,face_feature)
+                    values (#{pname},#{pgender},#{pidcard},#{age},#{pposition},#{feature})
+    </insert>
+
+    <update id="updatePeopleInformation">
+        update subject_information set
+            pname = #{pname},
+            pgender = #{pgender},
+            age = #{age},
+            pposition = #{pposition},
+            face_feature = #{feature}
+        where pidcard = #{pidcard}
+    </update>
+
+    <!--导出数据-->
+    <select id="exportExcel" parameterType="java.lang.String" resultType="com.jeesite.modules.subject.entity.EmotionSubject">
+        Select e.*,si.*
+        from emotion_result e left join subject_information si on e.pidcard = si.pidcard
+        WHERE  si.pidcard = #{pidcard}
+    </select>
+
+
+    <select id="findSubjectInformationNoByLevel" resultType="java.lang.Integer">
+        select COALESCE(count(*),0) FROM subject_information
+        <where>
+            pposition IN
+            <foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+                #{sid}
+            </foreach>
+            <choose>
+                <when test="pname != ''">
+                    AND pname = #{pname}
+                </when>
+            </choose>
+            <choose>
+                <when test="pidcard != ''">
+                    AND pidcard = #{pidcard}
+                </when>
+            </choose>
+            <choose>
+                <when test="gender != ''">
+                    AND pgender = #{gender}
+                </when>
+            </choose>
+        </where>
+    </select>
+
+    <select id="findSubjectInformationByLevel" resultType="com.jeesite.modules.subject.entity.SubjectInformation">
+        select * FROM subject_information
+        <where>
+            pposition IN
+            <foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+                #{sid}
+            </foreach>
+            <choose>
+                <when test="pname != ''">
+                    AND pname = #{pname}
+                </when>
+            </choose>
+            <choose>
+                <when test="pidcard != ''">
+                    AND pidcard = #{pidcard}
+                </when>
+            </choose>
+            <choose>
+                <when test="gender != ''">
+                    AND pgender = #{gender}
+                </when>
+            </choose>
+        </where>
+        limit #{pageNo},20
+    </select>
+
+    <select id="findAllNumByTestNumber" parameterType="java.lang.String" resultType="java.lang.Integer">
+        SELECT COALESCE(COUNT(*), 0) AS testNumber
+        FROM emotion_result e join subject_information si ON e.pidcard = si.pidcard
+        <where>
+            <choose>
+                <when test="type == 'part'">
+                    si.pposition IN
+                    <foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+                        #{sid}
+                    </foreach>
+                </when>
+            </choose>
+            <choose>
+                <when test="size != 0">
+                    and e.test_number IN
+                    <foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+                        #{testNumber}
+                    </foreach>
+                </when>
+            </choose>
+
+            <choose>
+                <when test="gender != ''">
+                    AND si.pgender = #{gender}
+                </when>
+            </choose>
+            <choose>
+                <when test="pname != ''">
+                    AND si.pname = #{pname}
+                </when>
+            </choose>
+            <choose>
+                <when test="pidcard != ''">
+                    AND e.pidcard = #{pidcard}
+                </when>
+            </choose>
+            <choose>
+                <when test="age != 'null'">
+                    AND si.age = #{age}
+                </when>
+            </choose>
+            <choose>
+                <when test="alarmStatus != null">
+                    AND e.alarm_status = #{alarmStatus}
+                </when>
+            </choose>
+            <choose>
+                <when test="psychologyStatus != null">
+                    AND e.psychology_status = #{psychologyStatus}
+                </when>
+            </choose>
+        </where>
+    </select>
+
+
+    <!--根据身份证导出数据-->
+    <select id="pidcardExportExcel" parameterType="java.lang.String" resultType="com.jeesite.modules.subject.entity.EmotionSubject">
+        Select e.*,si.*
+        from emotion_result e left join subject_information si on e.pidcard = si.pidcard
+        WHERE  si.pidcard = #{pidcard}
+    </select>
+    <!--根据任务导出数据-->
+    <select id="taskExportExcel" parameterType="java.lang.String" resultType="com.jeesite.modules.subject.entity.EmotionSubject">
+        Select e.*,si.*
+        from emotion_result e left join subject_information si on e.pidcard = si.pidcard
+        WHERE e.test_number = #{testNumber}
+    </select>
+
+    <!--根据videoId导出数据-->
+    <select id="videoIdExportExcel" parameterType="java.lang.String" resultType="com.jeesite.modules.subject.entity.EmotionSubject">
+        Select e.*,si.*
+        from emotion_result e left join subject_information si on e.pidcard = si.pidcard
+        WHERE e.video_id = #{videoId}
+    </select>
+
+
+    <!--    pdf回访记录-->
+    <select id="findAnnotation" parameterType="java.lang.Long"  resultType="java.lang.String">
+        SELECT si.annotation
+        from emotion_result e left join subject_information si on e.pidcard= si.pidcard
+        <where>
+            e.video_id = #{videoId} AND si.annotation_type > 0
+        </where>
+    </select>
+
+    <select id="findAnnotationByPIdCard" parameterType="java.lang.Long"  resultType="java.lang.String">
+        SELECT si.annotation
+        from emotion_result e left join subject_information si on e.pidcard= si.pidcard
+        <where>
+            si.pidcard = #{pidCard} AND si.annotation_type > 0
+        </where>
+    </select>
+
+    <select id="findModelingListByDepartments" parameterType="java.lang.String" resultType="java.lang.String">
+        select pidcard from subject_information
+        where pposition in
+        <foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+            #{sid}
+        </foreach>
+    </select>
+    <!--	人员管理界面：修改人员部职别-->
+    <update id="updatePositionAndName" parameterType="java.lang.String">
+        UPDATE subject_information
+        SET pposition = #{pPosition},
+            pposition_name = #{pPositionName}
+        WHERE pidcard = #{pidCard}
+    </update>
+    <!-- 查询部门中是否有下属人员-->
+    <select id="findPersonOfPosition" parameterType="java.lang.String" resultType="java.lang.String">
+        SELECT COUNT(*)
+        FROM subject_information
+        WHERE pposition IN
+        <foreach collection="positions" item="sid" open="(" close=")" separator=",">
+            #{sid}
+        </foreach>
+    </select>
+
+    <select id="judgePerson" parameterType="java.lang.String" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM subject_information
+        WHERE pidcard = #{pidCard}
+    </select>
+
+    <!--    任务批次树结构删除-->
+    <delete id="deleteByTestNumber" parameterType="java.lang.String">
+        DELETE FROM test_number
+        WHERE test_number = #{testNumber}
+    </delete>
+
+<!--查询建模状态-->
+    <select id="selectModelingStatus" parameterType="java.lang.String" resultType="java.lang.String">
+        SELECT modeling_status
+        FROM subject_information
+        WHERE pidcard = #{pidCard}
+    </select>
+<!--获取所有人员身份证，解码获得生日，每一年更新年龄信息-->
+    <select id="upAge"  resultType="java.lang.String">
+        SELECT pidcard
+        FROM subject_information
+    </select>
+
+    <update id="updateAge">
+        UPDATE subject_information
+        SET   age = #{age}
+        WHERE pidcard = #{pidCard}
+    </update>
+    <select id="judgePerson" parameterType="java.lang.String" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM subject_information
+        WHERE pidcard = #{pidCard}
+    </select>
+    <select id="findImage" parameterType="java.lang.String" resultType="java.lang.String">
+        SELECT pic_path
+        FROM subject_information
+        WHERE pidcard = #{pidCard}
+    </select>
+    <select id="findMinData" resultType="com.jeesite.modules.subject.entity.Min">
+        SELECT
+        MIN(stress_m) AS stressMMin,
+        MIN(aggression_m) AS aggressionMMin,
+        MIN(tension_m) AS tensionMMin,
+        MIN(fatigue) AS fatigueMin,
+        MIN(charm_m) AS charmMin,
+        MIN(energy_m) AS energyMin,
+        MIN(regulation_m) AS regulationMin,
+        MIN(depression_m) AS depressionMin
+        FROM
+        emotion_result
+        <where>
+            pidCard = #{pidCard}
+        </where>
+    </select>
+    <select id="findMaxData" resultType="com.jeesite.modules.subject.entity.Max">
+        SELECT
+        MAX(stress_m) AS stressMMax,
+        MAX(aggression_m) AS aggressionMMax,
+        MAX(tension_m) AS tensionMMax,
+        MAX(fatigue) AS fatigueMax,
+        MAX(charm_m) AS charmMax,
+        MAX(energy_m) AS energyMax,
+        MAX(regulation_m) AS regulationMax,
+        MAX(depression_m) AS depressionMaxn
+        FROM
+        emotion_result
+        <where>
+            pidCard = #{pidCard}
+        </where>
+    </select>
+    <select id="findAvgData" resultType="com.jeesite.modules.subject.entity.Avg">
+        SELECT
+        AVG(stress_m) AS stressAvg,
+        AVG(aggression_m) AS aggressionAvg,
+        AVG(tension_m) AS tensionAvg,
+        AVG(fatigue) AS fatigueAvg,
+        AVG(charm_m) AS charmAvg,
+        AVG(energy_m) AS energyAvg,
+        AVG(regulation_m) AS regulationAvg,
+        AVG(depression_m) AS depressionAvg
+        FROM
+        emotion_result
+        <where>
+            pidCard = #{pidCard}
+        </where>
+    </select>
+
+    <select id="findTrackingMax" parameterType="java.lang.String" resultType="java.lang.Double">
+        SELECT
+        MAX(tracking) AS trackingMax
+        FROM
+        emotion_result
+        <where>
+            pidCard = #{pidCard}
+        </where>
+    </select>
+    <select id="findTrackingMin" parameterType="java.lang.String" resultType="java.lang.Double">
+        SELECT
+        Min(tracking) AS trackingMin
+        FROM
+        emotion_result
+        <where>
+            pidCard = #{pidCard}
+        </where>
+    </select>
+
+
+</mapper>

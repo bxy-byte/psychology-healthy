@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jeesite.modules.sys.dao.EmpUserDao">
+    
+    <!-- 查询数据  -->
+	<select id="findList" resultType="EmpUser">
+		SELECT ${sqlMap.column.toSql()}
+		FROM ${sqlMap.table.toSql()}
+		<if test="roleCode != null and roleCode != ''">
+			JOIN ${_prefix}sys_user_role ur2 ON ur2.user_code = a.user_code
+		</if>
+		<if test="employee.postCode != null and employee.postCode != ''">
+			JOIN ${_prefix}sys_employee_post ep ON e.emp_code = ep.emp_code
+		</if>
+		<where>
+			${sqlMap.where.toSql()}
+			<if test="roleCode != null and roleCode != ''">
+				AND ur2.role_code = #{roleCode}
+			</if>
+			<if test="employee.postCode != null and employee.postCode != ''">
+				AND (
+					ep.post_code = #{employee.postCode}
+					OR EXISTS (
+						SELECT 1 FROM ${_prefix}sys_employee_office
+						WHERE emp_code = e.emp_code
+							AND post_code = #{employee.postCode}
+					)
+				)
+			</if>
+			<!-- 附属部门查询，根据业务需要添加查询条件
+			<if test="employee.office.officeCode != null and employee.office.officeCode != ''">
+				OR EXISTS (
+					SELECT 1 FROM ${_prefix}sys_employee_office
+					WHERE emp_code = e.emp_code
+						AND office_code = #{employee.office.officeCode}
+				)
+			</if> -->
+		</where>
+		ORDER BY ${sqlMap.order.toSql()}
+	</select>
+	
+	<sql id="userColumns">
+		a.user_code as "userCode",
+		a.user_name as "userName"
+	</sql>
+	
+	<!-- 查询全部用户，仅返回基本信息  -->
+	<select id="findUserList" resultType="EmpUser">
+		SELECT 
+		    <include refid="userColumns"/>
+		FROM ${_prefix}sys_user a
+		WHERE a.status = #{STATUS_NORMAL}
+			AND a.user_type = #{USER_TYPE_EMPLOYEE}
+			<if test="global.useCorpModel">
+		    	AND a.corp_code = #{corpCode}
+		    </if>
+	</select>
+	
+	<!-- 根据部门编码查询用户，仅返回基本信息  -->
+	<select id="findUserListByOfficeCodes" resultType="EmpUser">
+		SELECT 
+		    <include refid="userColumns"/>
+		FROM ${_prefix}sys_user a
+		JOIN ${_prefix}sys_employee e ON e.emp_code = a.ref_code
+		JOIN ${_prefix}sys_office o ON o.office_code = e.office_code
+		WHERE a.status = #{STATUS_NORMAL}
+			AND a.user_type = #{USER_TYPE_EMPLOYEE}
+			<if test="global.useCorpModel">
+		    	AND a.corp_code = #{corpCode}
+		    </if>
+		    AND e.status = #{STATUS_NORMAL}
+		    AND o.status = #{STATUS_NORMAL}
+			AND o.office_code IN
+			<foreach item="code" index="index" collection="codes" open="(" separator="," close=")">
+				#{code}
+			</foreach>
+	</select>
+	
+	<!-- 根据角色编码查询用户，仅返回基本信息  -->
+	<select id="findUserListByRoleCodes" resultType="EmpUser">
+		SELECT 
+		    <include refid="userColumns"/>
+		FROM ${_prefix}sys_user a
+		JOIN ${_prefix}sys_user_role ur2 ON ur2.user_code = a.user_code
+		JOIN ${_prefix}sys_role r ON r.role_code = ur2.role_code
+		WHERE a.status = #{STATUS_NORMAL}
+			AND a.user_type = #{USER_TYPE_EMPLOYEE}
+			<if test="global.useCorpModel">
+		    	AND a.corp_code = #{corpCode}
+		    </if>
+		    AND r.status = #{STATUS_NORMAL}
+			AND r.role_code IN
+			<foreach item="code" index="index" collection="codes" open="(" separator="," close=")">
+				#{code}
+			</foreach>
+	</select>
+	
+	<!-- 根据岗位编码查询用户，仅返回基本信息  -->
+	<select id="findUserListByPostCodes" resultType="EmpUser">
+		SELECT 
+		    <include refid="userColumns"/>
+		FROM ${_prefix}sys_user a
+		JOIN ${_prefix}sys_employee e ON e.emp_code = a.ref_code
+		JOIN ${_prefix}sys_employee_post ep ON ep.emp_code = e.emp_code
+		JOIN ${_prefix}sys_post p ON p.post_code = ep.post_code
+		WHERE a.status = #{STATUS_NORMAL}
+			AND a.user_type = #{USER_TYPE_EMPLOYEE}
+			<if test="global.useCorpModel">
+		    	AND a.corp_code = #{corpCode}
+		    </if>
+		    AND e.status = #{STATUS_NORMAL}
+		    AND p.status = #{STATUS_NORMAL}
+			AND p.post_code IN
+			<foreach item="code" index="index" collection="codes" open="(" separator="," close=")">
+				#{code}
+			</foreach>
+	</select>
+	<!-- 根据岗位编码查询用户，仅返回基本信息  -->
+	<select id="findRoleCodeByUserCodes" parameterType="java.lang.String" resultType="java.lang.String">
+		select role_code from js_sys_user_role where user_code = #{userCode}
+	</select>
+
+
+	<select id="findEmpUserByLevel" resultType="com.jeesite.modules.sys.entity.EmpUser">
+		select u.* from js_sys_user u left join js_sys_employee e on u.user_code = e.emp_code
+		where e.company_code in
+		<foreach item="companyCode" index="index" collection="companyCodes" open="(" separator="," close=")">
+			#{companyCode}
+		</foreach>
+		<choose>
+			<when test="refName != ''">
+				AND ref_name = #{refName}
+			</when>
+		</choose>
+		<choose>
+			<when test="loginCode != ''">
+				AND login_code = #{loginCode}
+			</when>
+		</choose>
+		limit #{pageNo},20
+	</select>
+
+	<select id="findEmpUserNoByLevel" resultType="java.lang.Integer">
+		select count(*) from js_sys_user u left join js_sys_employee e on u.user_code = e.emp_code
+		where e.company_code in
+		<foreach item="companyCode" index="index" collection="companyCodes" open="(" separator="," close=")">
+			#{companyCode}
+		</foreach>
+		<choose>
+			<when test="refName != ''">
+				AND ref_name = #{refName}
+			</when>
+		</choose>
+		<choose>
+			<when test="loginCode != ''">
+				AND login_code = #{loginCode}
+			</when>
+		</choose>
+
+	</select>
+
+	<insert id="insertRoleInfo" parameterType="java.lang.String" >
+		insert into js_sys_user_role
+		set user_code = #{userCode},
+			role_code = #{roleCode}
+	</insert>
+
+	<select id="findUserRole" resultType="com.jeesite.modules.sys.entity.Role">
+		select * from js_sys_role
+		where is_sys = 0
+	</select>
+
+	<!--    登陆界面：登陆账号下拉显示账号-->
+	<select id="findLoginCode"  resultType="java.lang.String">
+		SELECT login_code
+		FROM js_sys_user
+		where user_type = 'employee'
+		and status = 0
+	</select>
+
+	<select id="findEmployeeByEmpUser" parameterType="java.lang.String" resultType="com.jeesite.modules.sys.entity.Employee">
+		select * from js_sys_employee
+		where emp_code = #{empCode}
+	</select>
+
+	<update id="updateUserRoleByUserCode">
+		update js_sys_user_role set role_code = #{roleCode}
+		WHERE user_code = #{userCode}
+	</update>
+	<!--	删除employee数据-->
+	<delete id="deleteByEmpCode" parameterType="java.lang.String">
+		DELETE FROM js_sys_employee
+		WHERE emp_code = #{empCode}
+	</delete>
+	<delete id="deleteByUserCode" parameterType="java.lang.String">
+		DELETE FROM js_sys_user_role
+		WHERE user_code = #{userCode}
+	</delete>
+
+	<delete id="deleteByUserCode2" parameterType="java.lang.String">
+		DELETE FROM js_sys_user
+		WHERE user_code = #{userCode}
+	</delete>
+</mapper>

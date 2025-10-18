@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jeesite.modules.test.dao.TestNumberDao">
+	
+	<!-- 查询数据
+	<select id="findList" resultType="TestNumber">
+		SELECT ${sqlMap.column.toSql()}
+		FROM ${sqlMap.table.toSql()}
+		<where>
+			${sqlMap.where.toSql()}
+		</where>
+		ORDER BY ${sqlMap.order.toSql()}
+	</select> -->
+	<select id="findTestNumberByLimit" resultType="com.jeesite.modules.test.entity.TestNumber">
+		select *
+		from test_number
+		<where>
+			<choose>
+				<when test="size != 0">
+					test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+		</where>
+	</select>
+
+	<insert id="insertTestNumberInfomation" parameterType="java.lang.String">
+		insert into test_number (test_number, test_number_name, created_at, departments, departments_name)
+		values (#{testNumber}, #{testNumberName}, NOW(), #{department}, #{departmentsName})
+	</insert>
+
+	<select id="findResult" resultType="com.jeesite.modules.test.entity.TestNumberExport">
+		select test_number, test_number_name, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS created_at,departments,departments_name from test_number
+	</select>
+
+	<select id="findTestNumbersByPidCard" parameterType="java.lang.String" resultType="com.jeesite.modules.test.entity.TestNumber">
+		select tn.test_number,tn.test_number_name,tn.created_at
+		from (select distinct test_number from emotion_result where pidcard = #{pidCard}) t
+			 left join test_number tn on t.test_number = tn.test_number;
+	</select>
+
+	<select id="findDepartmentsByTestNumber"  parameterType="java.lang.String" resultType="java.lang.String">
+		SELECT departments
+		FROM test_number
+		WHERE test_number=#{testNumber}
+	</select>
+</mapper>

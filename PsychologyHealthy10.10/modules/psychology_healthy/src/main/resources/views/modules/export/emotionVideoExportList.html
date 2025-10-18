@@ -1,0 +1,125 @@
+<% layout('/layouts/default.html', {title: 'emotion_video管理', libs: ['dataGrid']}){ %>
+<div class="main-content">
+	<div class="box box-main">
+		<div class="box-header">
+			<div class="box-title">
+				<i class="fa icon-notebook"></i> ${text('emotion_video管理')}
+			</div>
+			<div class="box-tools pull-right">
+				<a href="#" class="btn btn-default" id="btnSearch" title="${text('查询')}"><i class="fa fa-filter"></i> ${text('查询')}</a>
+				<% if(hasPermi('export:emotionVideoExport:edit')){ %>
+					<a href="${ctx}/export/emotionVideoExport/form" class="btn btn-default btnTool" title="${text('新增emotion_video')}"><i class="fa fa-plus"></i> ${text('新增')}</a>
+				<% } %>
+				<a href="#" class="btn btn-default" id="btnSetting" title="${text('设置')}"><i class="fa fa-navicon"></i></a>
+			</div>
+		</div>
+		<div class="box-body">
+			<#form:form id="searchForm" model="${emotionVideoExport}" action="${ctx}/export/emotionVideoExport/listData" method="post" class="form-inline hide"
+					data-page-no="${parameter.pageNo}" data-page-size="${parameter.pageSize}" data-order-by="${parameter.orderBy}">
+				<div class="form-group">
+					<label class="control-label">${text('身份证号，与subject_information中的pidcard对应')}：</label>
+					<div class="control-inline">
+						<#form:input path="pidcard" maxlength="18" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('视频名称')}：</label>
+					<div class="control-inline">
+						<#form:input path="videoName" maxlength="255" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('视频存储地址')}：</label>
+					<div class="control-inline">
+						<#form:input path="videoPath" maxlength="255" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('红外视频存储地址')}：</label>
+					<div class="control-inline">
+						<#form:input path="nirVideoPath" maxlength="255" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('视频大小')}：</label>
+					<div class="control-inline">
+						<#form:input path="videoSize" maxlength="8" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('视频状态')}：</label>
+					<div class="control-inline width-120">
+						<#form:select path="status" dictType="sys_search_status" blankOption="true" class="form-control isQuick"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('创建时间')}：</label>
+					<div class="control-inline">
+						<#form:input path="createdAt" readonly="true" maxlength="20" class="form-control laydate width-datetime"
+							dataFormat="datetime" data-type="datetime" data-format="yyyy-MM-dd HH:mm"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('更新时间')}：</label>
+					<div class="control-inline">
+						<#form:input path="updatedAt" readonly="true" maxlength="20" class="form-control laydate width-datetime"
+							dataFormat="datetime" data-type="datetime" data-format="yyyy-MM-dd HH:mm"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('测试编码')}：</label>
+					<div class="control-inline">
+						<#form:input path="testNumber" maxlength="25" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="control-label">${text('测试任务名称')}：</label>
+					<div class="control-inline">
+						<#form:input path="testNumberName" maxlength="25" class="form-control width-120"/>
+					</div>
+				</div>
+				<div class="form-group">
+					<button type="submit" class="btn btn-primary btn-sm"><i class="glyphicon glyphicon-search"></i> ${text('查询')}</button>
+					<button type="reset" class="btn btn-default btn-sm isQuick"><i class="glyphicon glyphicon-repeat"></i> ${text('重置')}</button>
+				</div>
+			</#form:form>
+			<table id="dataGrid"></table>
+			<div id="dataGridPage"></div>
+		</div>
+	</div>
+</div>
+<% } %>
+<script>
+//# // 初始化DataGrid对象
+$('#dataGrid').dataGrid({
+	searchForm: $("#searchForm"),
+	columnModel: [
+		{header:'${text("身份证号，与subject_information中的pidcard对应")}', name:'pidcard', index:'a.pidcard', width:150, align:"left", frozen:true, formatter: function(val, obj, row, act){
+			return '<a href="${ctx}/export/emotionVideoExport/form?videoId='+row.videoId+'" class="btnList" data-title="${text("编辑emotion_video")}">'+(val||row.id)+'</a>';
+		}},
+		{header:'${text("视频名称")}', name:'videoName', index:'a.video_name', width:150, align:"left"},
+		{header:'${text("视频存储地址")}', name:'videoPath', index:'a.video_path', width:150, align:"left"},
+		{header:'${text("红外视频存储地址")}', name:'nirVideoPath', index:'a.nir_video_path', width:150, align:"left"},
+		{header:'${text("视频大小")}', name:'videoSize', index:'a.video_size', width:150, align:"center"},
+		{header:'${text("视频状态")}', name:'status', index:'a.status', width:150, align:"center", formatter: function(val, obj, row, act){
+			return js.getDictLabel("#{@DictUtils.getDictListJson('sys_search_status')}", val, '${text("未知")}', true);
+		}},
+		{header:'${text("创建时间")}', name:'createdAt', index:'a.created_at', width:150, align:"center"},
+		{header:'${text("更新时间")}', name:'updatedAt', index:'a.updated_at', width:150, align:"center"},
+		{header:'${text("测试编码")}', name:'testNumber', index:'a.test_number', width:150, align:"left"},
+		{header:'${text("测试任务名称")}', name:'testNumberName', index:'a.test_number_name', width:150, align:"left"},
+		{header:'${text("操作")}', name:'actions', width:120, formatter: function(val, obj, row, act){
+			var actions = [];
+			//# if(hasPermi('export:emotionVideoExport:edit')){
+				actions.push('<a href="${ctx}/export/emotionVideoExport/form?videoId='+row.videoId+'" class="btnList" title="${text("编辑emotion_video")}"><i class="fa fa-pencil"></i></a>&nbsp;');
+				actions.push('<a href="${ctx}/export/emotionVideoExport/delete?videoId='+row.videoId+'" class="btnList" title="${text("删除emotion_video")}" data-confirm="${text("确认要删除该emotion_video吗？")}"><i class="fa fa-trash-o"></i></a>&nbsp;');
+			//# }
+			return actions.join('');
+		}}
+	],
+	//# // 加载成功后执行事件
+	ajaxSuccess: function(data){
+		
+	}
+});
+</script>

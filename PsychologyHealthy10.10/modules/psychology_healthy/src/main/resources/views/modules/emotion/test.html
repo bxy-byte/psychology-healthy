@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<button id="button1">
+    test
+</button>
+</body>
+</html>
+
+<!-- jQuery文件。务必在bootstrap.min.js 之前引入 -->
+<script src="/js/static/jquery/jquery-3.7.0.min.js"></script>
+<script>
+    document.getElementById("button1").addEventListener("click", function() {
+        // test
+        $.ajax({
+            type: "GET",
+            url: "${ctx}/subject/subjectInformation/getCompanyInfo",
+            dataType: "json",
+            success: function(response) {
+                console.log(response)
+            },
+            error: function(xhr, status, error) {
+                console.log("请求失败: " + error);
+            }
+        });
+    });
+</script>

@@ -1,0 +1,1320 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jeesite.modules.emotion.dao.EmotionResultDao">
+	
+	<!-- 查询数据
+	<select id="findList" resultType="EmotionResult">
+		SELECT ${sqlMap.column.toSql()}
+		FROM ${sqlMap.table.toSql()}
+		<where>
+			${sqlMap.where.toSql()}
+		</where>
+		ORDER BY ${sqlMap.order.toSql()}
+	</select> -->
+
+	<!-- 总次数 -->
+	<select id="findAllMidCount" resultType="java.lang.Integer">
+		SELECT COALESCE(COUNT(pidcard), 0) AS num
+		FROM emotion_result
+		<where>
+			<choose>
+				<when test="size != 0">
+					test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+			<choose>
+				<when test="startTime != 'null' and endTime != 'null'">
+					AND created_at between #{startTime} and #{endTime}
+				</when>
+			</choose>
+		</where>
+	</select>
+
+	<select id="findAllMidCountByDepartment" resultType="java.lang.Integer">
+		SELECT COALESCE(COUNT(e.pidcard), 0) AS num
+		FROM emotion_result e left join subject_information s on e.pidcard = s.pidcard
+		where s.pposition IN
+		<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+			#{sid}
+		</foreach>
+		<choose>
+			<when test="size != 0">
+				AND e.test_number IN
+				<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+					#{testNumber}
+				</foreach>
+			</when>
+		</choose>
+		<choose>
+			<when test="startTime != 'null' and endTime != 'null'">
+				AND e.created_at between #{startTime} and #{endTime}
+			</when>
+		</choose>
+	</select>
+
+	<!-- 本周次数 -->
+	<select id="findWeekMidCount" resultType="java.lang.Integer">
+		SELECT COALESCE(count(pidcard),0) as num
+		FROM emotion_result
+		<where>
+			created_at >= DATE_SUB(CURDATE(),INTERVAL 7 DAY)
+			<choose>
+				<when test="size != 0">
+					AND test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+		</where>
+	</select>
+
+	<select id="findWeekMidCountByDepartment" parameterType="java.lang.String" resultType="java.lang.Integer">
+		SELECT COALESCE(count(e.pidcard),0) AS num
+		FROM emotion_result e left join subject_information s on e.pidcard = s.pidcard
+		<where>
+			e.created_at >= DATE_SUB(CURDATE(),INTERVAL 7 DAY)
+			AND s.pposition IN
+			<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+				#{sid}
+			</foreach>
+			<choose>
+				<when test="size != 0">
+					AND e.test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+		</where>
+	</select>
+
+	<!-- 今日次数 -->
+	<select id="findDayMidCount" resultType="java.lang.Integer">
+		SELECT COALESCE(count(e.pidcard),0) as num
+		FROM emotion_result e
+		<where>
+			created_at >= CURDATE()
+			<choose>
+				<when test="size != 0">
+					AND e.test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+		</where>
+	</select>
+
+	<select id="findDayMidCountByDepartment" parameterType="java.lang.String" resultType="java.lang.Integer">
+		SELECT COALESCE(count(e.pidcard),0) as num
+		FROM emotion_result e left join subject_information s on e.pidcard = s.pidcard
+		<where>
+			e.created_at >= CURDATE()
+			AND s.pposition IN
+			<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+				#{sid}
+			</foreach>
+			<choose>
+				<when test="size != 0">
+					AND e.test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+		</where>
+	</select>
+
+	<!-- 总人数 -->
+	<select id="findAllPeopleCount" resultType="java.lang.Integer">
+		SELECT COALESCE(COUNT(DISTINCT pidcard), 0) AS num
+		FROM emotion_result e
+		<where>
+		<choose>
+			<when test="size != 0">
+				where e.test_number IN
+				<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+					#{testNumber}
+				</foreach>
+			</when>
+		</choose>
+			<choose>
+				<when test="startTime != 'null' and endTime != 'null'">
+					AND e.created_at between #{startTime} and #{endTime}
+				</when>
+			</choose>
+		</where>
+	</select>
+
+	<!--	2024-12-04-->
+	<select id="findAllPeopleCountByDepartment" parameterType="java.lang.String" resultType="java.lang.Integer">
+		SELECT COALESCE(count(DISTINCT s.pidcard),0) as num
+		FROM emotion_result e left join subject_information s on s.pidcard = e.pidcard
+		<where>
+			1=1
+			<choose>
+				<when test="type == 'part'">
+					AND s.pposition IN
+					<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+						#{sid}
+					</foreach>
+				</when>
+			</choose>
+			<choose>
+				<when test="size != 0">
+					AND e.test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+			<choose>
+				<when test="startTime != 'null' and endTime != 'null'">
+					AND e.created_at between #{startTime} and #{endTime}
+				</when>
+			</choose>
+		</where>
+	</select>
+
+	<!-- 本周人数 -->
+	<!--	2024-12-04-->
+	<select id="findWeekPeopleCount" resultType="java.lang.Integer">
+		SELECT COALESCE(count(DISTINCT s.pidcard),0) as num
+		FROM emotion_result e left join subject_information s on s.pidcard = e.pidcard
+		<where>
+			s.created_at >= DATE_SUB(CURDATE(),INTERVAL 7 DAY)
+			<choose>
+				<when test="size != 0">
+					AND e.test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+		</where>
+	</select>
+
+	<!--	2024-12-04-->
+	<select id="findWeekPeopleCountByDepartment" parameterType="java.lang.String" resultType="java.lang.Integer">
+		SELECT COALESCE(count(DISTINCT s.pidcard),0) as num
+		FROM emotion_result e left join subject_information s on s.pidcard = e.pidcard
+		<where>
+			s.created_at >= DATE_SUB(CURDATE(),INTERVAL 7 DAY)
+			AND s.pposition IN
+			<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+				#{sid}
+			</foreach>
+			<choose>
+				<when test="size != 0">
+					AND e.test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+		</where>
+	</select>
+
+	<!-- 今日人数 -->
+	<!--	2024-12-04-->
+	<select id="findDayPeopleCount" resultType="java.lang.Integer">
+		SELECT COALESCE(count(DISTINCT s.pidcard),0) as num
+		FROM emotion_result e left join subject_information s on s.pidcard = e.pidcard
+		<where>
+			s.created_at >= CURDATE()
+			<choose>
+				<when test="size != 0">
+					AND e.test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+		</where>
+	</select>
+
+	<!-- 今日人数 -->
+	<!--	2024-12-04-->
+	<select id="findDayPeopleCountByDepartment" parameterType="java.lang.String" resultType="java.lang.Integer">
+		SELECT COALESCE(count(DISTINCT s.pidcard),0) as num
+		FROM emotion_result e left join subject_information s on s.pidcard = e.pidcard
+		<where>
+			s.created_at >= CURDATE()
+			AND s.pposition IN
+			<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+				#{sid}
+			</foreach>
+			<choose>
+				<when test="size != 0">
+					AND e.test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+		</where>
+	</select>
+	<!--
+            * @Description: 近15天关注人员
+            * @param null null:
+            * @return:
+            * @Author: 鄢文杰
+            * @Update: 鄢文杰
+            * @Date: 2024/4/27 16:11
+            -->
+	<select id="findFollowedPersonnelInformation" parameterType="java.lang.Integer" resultType="com.jeesite.modules.subject.entity.EmotionSubject">
+		SELECT e.*,si.*
+		FROM emotion_result e left join subject_information si on e.pidcard = si.pidcard
+		<where>
+			e.psychology_status = #{status} AND e.created_at >= DATE_SUB(NOW(), INTERVAL 15 DAY)
+		</where>
+		<choose>
+			<when test="type == 'part'">
+				AND si.pposition IN
+				<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+					#{sid}
+				</foreach>
+			</when>
+		</choose>
+		<choose>
+			<when test="size != 0">
+				AND e.test_number IN
+				<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+					#{testNumber}
+				</foreach>
+			</when>
+		</choose>
+	</select>
+
+
+	<delete id="deleteSubjectByPidcard" parameterType="java.lang.String">
+		DELETE FROM subject_information WHERE pidcard = #{pidcard}
+	</delete>
+
+	<delete id="deleteEmotionResultByPidcard" parameterType="java.lang.String">
+		DELETE FROM emotion_result WHERE pidcard = #{pidcard}
+	</delete>
+
+	<delete id="deleteEmotionVideoByPidcard" parameterType="java.lang.String">
+		DELETE FROM emotion_video WHERE pidcard = #{pidcard}
+	</delete>
+
+	<select id="findSidByPidcard" parameterType="java.lang.String" resultType="java.lang.String">
+		SELECT sid FROM subject_information WHERE pidcard = #{pidcard}
+	</select>
+
+	<select id="findTwelveTestingInformation" resultType="com.jeesite.modules.emotion.entity.StatisticalData">
+		SELECT
+			COALESCE(COUNT(*), 0) AS monthCount,
+			COALESCE(SUM(CASE WHEN e.psychology_status = 0 THEN 1 ELSE 0 END), 0) AS normalCount,
+			COALESCE(SUM(CASE WHEN e.psychology_status = 1 THEN 1 ELSE 0 END), 0) AS commonlyCount,
+			COALESCE(SUM(CASE WHEN e.psychology_status = 2 THEN 1 ELSE 0 END), 0) AS concernCount
+		FROM emotion_result e left join subject_information s on e.pidcard = s.pidcard
+		WHERE e.created_at BETWEEN #{startDate} AND #{endDate}
+		<choose>
+			<when test="type == 'part'">
+				AND s.pposition IN
+				<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+					#{sid}
+				</foreach>
+			</when>
+		</choose>
+	</select>
+
+	<select id="countDistinctPidcard" resultType="java.lang.Integer">
+		SELECT COALESCE(COUNT(DISTINCT pidcard),0) AS num
+		FROM subject_information
+		<where>
+			annotation_type > 0
+		</where>
+	</select>
+
+	<select id="findRangeTimeTestingInformation" parameterType="java.lang.String" resultType="com.jeesite.modules.emotion.entity.StatisticalData">
+		SELECT
+			s.pposition,
+			COUNT(*) AS totalCount,
+			SUM(CASE WHEN e.psychology_status = 0 THEN 1 ELSE 0 END) AS normalCount,
+			SUM(CASE WHEN e.psychology_status = 1 THEN 1 ELSE 0 END) AS commonlyCount,
+			SUM(CASE WHEN e.psychology_status = 2 THEN 1 ELSE 0 END) AS concernCount
+		FROM emotion_result as e left join subject_information s on e.pidcard = s.pidcard
+		WHERE created_at BETWEEN #{startDate} AND #{endDate}
+		GROUP BY s.pposition;
+	</select>
+
+
+	<!--大屏显示：15天跟踪预警统计-->
+	<select id="countFifteenDaysTracking" resultType="com.jeesite.modules.emotion.entity.CountTracking">
+		SELECT
+		COALESCE(COUNT(*), 0) AS totalCount,
+		coalesce(SUM(CASE WHEN e.alarm_status = 0 THEN 1 ELSE 0 END),0) AS unTrackingCount,
+		coalesce(SUM(CASE WHEN e.alarm_status = 1 THEN 1 ELSE 0 END),0) AS lowCount,
+		coalesce(SUM(CASE WHEN e.alarm_status = 2 THEN 1 ELSE 0 END),0) AS mediumCount,
+		coalesce(SUM(CASE WHEN e.alarm_status = 3 THEN 1 ELSE 0 END),0) AS highCount
+		FROM
+		emotion_result e left join subject_information s on e.pidcard = s.pidcard
+		WHERE e.created_at BETWEEN #{startDate} AND #{endDate}
+		<choose>
+			<when test="type == 'part'">
+				AND s.pposition IN
+				<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+					#{sid}
+				</foreach>
+			</when>
+		</choose>
+		<choose>
+			<when test="size != 0">
+				AND e.test_number IN
+				<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+					#{testNumber}
+				</foreach>
+			</when>
+		</choose>
+	</select>
+
+	<!--8.性别预警-->
+	<!-- 通过心理状态查找对应人员身份证-->
+	<select id="findPidcardByPsychologyStatus" parameterType="java.lang.String" resultType="java.lang.String">
+		SELECT e.pidcard
+		FROM emotion_result e left join subject_information s on e.pidcard = s.pidcard
+		<where>
+			e.psychology_status =#{pStatus} AND e.created_at BETWEEN #{startTime} AND #{endTime}
+			<choose>
+				<when test="type == 'part'">
+					AND s.pposition IN
+					<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+						#{sid}
+					</foreach>
+				</when>
+			</choose>
+		</where>
+	</select>
+
+	<!--
+	* @Description:  通过心理状态指数划分五个等级返回对应人数
+	* @return:
+	* @Author: ztf
+	* @Update: 杜浩翔
+	* @Date: 2024/4/27 14:22
+	-->
+	<select id="findEmotionResultNumberByLevel" resultType="java.lang.Integer">
+		Select COALESCE(COUNT(*), 0) as num
+		from emotion_result e left join subject_information si on e.pidcard = si.pidcard
+		<where>
+			<choose>
+				<when test="level == '1'.toString()">
+					e.psychology between 0 and 10
+				</when>
+				<when test="level == '2'.toString()">
+					e.psychology between 11 and 30
+				</when>
+				<when test="level == '3'.toString()">
+					e.psychology between 31 and 50
+				</when>
+				<when test="level == '4'.toString()">
+					e.psychology between 51 and 70
+				</when>
+				<when test="level == '5'.toString()">
+					e.psychology between 71 and 100
+				</when>
+			</choose>
+			<choose>
+				<when test="type == 'part'">
+					AND si.pposition IN
+					<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+						#{sid}
+					</foreach>
+				</when>
+			</choose>
+			<choose>
+				<when test="gender != 'null'">
+					AND si.pgender = #{gender}
+				</when>
+			</choose>
+			<choose>
+				<when test="startTime != 'null' and endTime != 'null'">
+					AND e.created_at between #{startTime} and #{endTime}
+				</when>
+			</choose>
+			<choose>
+				<when test="startAge != 'null' and endAge != 'null'">
+					AND e.created_at between #{startTime} and #{endTime}
+				</when>
+			</choose>
+			<choose>
+				<when test="size != 0">
+					AND e.test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+		</where>
+	</select>
+
+	<!--
+	* @Description: 通过跟踪预警指数划分五个等级返回对应人数
+	* @return: java.lang.Integer
+	* @Author: 鄢文杰
+	* @Update: 杜浩翔
+	* @Date:  21:34
+	-->
+	<select id="findNumberOfPeopleByTracking" resultType="java.lang.Integer">
+		Select COALESCE(COUNT(*), 0) as num
+		from emotion_result e left join subject_information si on e.pidcard = si.pidcard
+		<where>
+			<choose>
+				<when test="level == '1'.toString()">
+					e.tracking between 0 and 5
+				</when>
+				<when test="level == '2'.toString()">
+					e.tracking between 6 and 10
+				</when>
+				<when test="level == '3'.toString()">
+					e.tracking between 11 and 15
+				</when>
+				<when test="level == '4'.toString()">
+					e.tracking between 16 and 20
+				</when>
+				<when test="level == '5'.toString()">
+					e.tracking between 21 and 25
+				</when>
+			</choose>
+			<choose>
+				<when test="type == 'part'">
+					AND si.pposition IN
+					<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+						#{sid}
+					</foreach>
+				</when>
+			</choose>
+			<choose>
+				<when test="gender != 'null'">
+					and si.pgender = #{gender}
+				</when>
+			</choose>
+			<choose>
+				<when test="gender != 'null'">
+					AND si.pgender = #{gender}
+				</when>
+			</choose>
+			<choose>
+				<when test="startTime != 'null' and endTime != 'null'">
+					AND e.created_at between #{startTime} and #{endTime}
+				</when>
+			</choose>
+			<choose>
+				<when test="startAge != 'null' and endAge != 'null'">
+					AND e.created_at between #{startAge} and #{endAge}
+				</when>
+			</choose>
+			<choose>
+				<when test="size != 0">
+					AND e.test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+		</where>
+	</select>
+	<!-- 大屏显示：各类状态分布 -->
+	<select id="findEmotionResultByEightIndicators" parameterType="java.lang.String" resultType="com.jeesite.modules.emotion.entity.EightIndicators">
+		SELECT COUNT(*) AS totalCount,
+		SUM(CASE WHEN e.aggression_status = 0 THEN 1 ELSE 0 END) AS aggressionLowCount,
+		SUM(CASE WHEN e.aggression_status = 1 THEN 1 ELSE 0 END) AS aggressionMediumCount,
+		SUM(CASE WHEN e.aggression_status = 2 THEN 1 ELSE 0 END) AS aggressionHighCount,
+		SUM(CASE WHEN e.stress_status = 0 THEN 1 ELSE 0 END) AS stressLowCount,
+		SUM(CASE WHEN e.stress_status = 1 THEN 1 ELSE 0 END) AS stressMediumCount,
+		SUM(CASE WHEN e.stress_status = 2 THEN 1 ELSE 0 END) AS stressHighCount,
+		SUM(CASE WHEN e.fatigue_status = 0 THEN 1 ELSE 0 END) AS fatigueLowCount,
+		SUM(CASE WHEN e.fatigue_status = 1 THEN 1 ELSE 0 END) AS fatigueMediumCount,
+		SUM(CASE WHEN e.fatigue_status = 2 THEN 1 ELSE 0 END) AS fatigueHighCount,
+		SUM(CASE WHEN e.tension_status = 0 THEN 1 ELSE 0 END) AS tensionLowCount,
+		SUM(CASE WHEN e.tension_status = 1 THEN 1 ELSE 0 END) AS tensionMediumCount,
+		SUM(CASE WHEN e.tension_status = 2 THEN 1 ELSE 0 END) AS tensionHighCount,
+		SUM(CASE WHEN e.charm_status = 0 THEN 1 ELSE 0 END) AS charmLowCount,
+		SUM(CASE WHEN e.charm_status = 1 THEN 1 ELSE 0 END) AS charmMediumCount,
+		SUM(CASE WHEN e.charm_status = 2 THEN 1 ELSE 0 END) AS charmHighCount,
+		SUM(CASE WHEN e.energy_status = 0 THEN 1 ELSE 0 END) AS energyLowCount,
+		SUM(CASE WHEN e.energy_status = 1 THEN 1 ELSE 0 END) AS energyMediumCount,
+		SUM(CASE WHEN e.energy_status = 2 THEN 1 ELSE 0 END) AS energyHighCount,
+		SUM(CASE WHEN e.regulation_status = 0 THEN 1 ELSE 0 END) AS regulationLowCount,
+		SUM(CASE WHEN e.regulation_status = 1 THEN 1 ELSE 0 END) AS regulationMediumCount,
+		SUM(CASE WHEN e.regulation_status = 2 THEN 1 ELSE 0 END) AS regulationHighCount,
+		SUM(CASE WHEN e.depression_status = 0 THEN 1 ELSE 0 END) AS depressionLowCount,
+		SUM(CASE WHEN e.depression_status = 1 THEN 1 ELSE 0 END) AS depressionMediumCount,
+		SUM(CASE WHEN e.depression_status = 2 THEN 1 ELSE 0 END) AS depressionHighCount
+		FROM emotion_result e left join subject_information si on e.pidcard = si.pidcard
+		<where>
+		<choose>
+			<when test="type == 'part'">
+				 si.pposition IN
+				<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+					#{sid}
+				</foreach>
+			</when>
+		</choose>
+		<choose>
+			<when test="startTime != 'null' and endTime != 'null'">
+				AND e.created_at between #{startTime} and #{endTime}
+			</when>
+		</choose>
+		<choose>
+			<when test="size != 0">
+				AND e.test_number IN
+				<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+					#{testNumber}
+				</foreach>
+			</when>
+		</choose>
+		</where>
+	</select>
+
+	<!--
+	* @Description: 数据分析：根据心理状态等级返回详细信息
+	* @param null null:
+	* @return:
+	* @Author: ztf
+	* @Update: 杜浩翔
+	* @Date: 2024/4/27 14:21
+	-->
+	<select id="findDataByPsychology" resultType="com.jeesite.modules.subject.entity.EmotionSubject">
+		Select e.*,si.*
+		from emotion_result e left join subject_information si on e.pidcard = si.pidcard
+		<where>
+			<choose>
+				<when test="level == '1'.toString()">
+					e.psychology between 0 and 10
+				</when>
+				<when test="level == '2'.toString()">
+					e.psychology between 11 and 30
+				</when>
+				<when test="level == '3'.toString()">
+					e.psychology between 31 and 50
+				</when>
+				<when test="level == '4'.toString()">
+					e.psychology between 51 and 70
+				</when>
+				<when test="level == '5'.toString()">
+					e.psychology between 71 and 100
+				</when>
+			</choose>
+			<choose>
+				<when test="type == 'part'">
+					AND si.pposition IN
+					<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+						#{sid}
+					</foreach>
+				</when>
+			</choose>
+			<choose>
+				<when test="gender != 'null'">
+					AND si.pgender = #{gender}
+				</when>
+			</choose>
+			<choose>
+				<when test="startTime != 'null' and endTime != 'null'">
+					AND e.created_at between #{startTime} and #{endTime}
+				</when>
+			</choose>
+			<choose>
+				<when test="startAge != 'null' and endAge != 'null'">
+					AND e.created_at between #{startTime} and #{endTime}
+				</when>
+			</choose>
+			<choose>
+				<when test="size != 0">
+					AND e.test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+		</where>
+	</select>
+
+
+	<select id="findDataByAge" parameterType="java.lang.String" resultType="com.jeesite.modules.subject.entity.EmotionSubject">
+		SELECT e.pidcard
+		from emotion_result e left join subject_information si on e.pidcard= si.pidcard
+		<where>
+			psychology_status =#{pStatus} AND created_at BETWEEN #{startTime} AND #{endTime}
+			<choose>
+				<when test="type=='part'">
+					AND si.position IN
+					<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+						#{sid}
+					</foreach>
+					GROUP BY department;
+				</when>
+			</choose>
+			<choose>
+				<when test="age!='null'">
+					AND si.age= #{age}
+				</when>
+			</choose>
+			<choose>
+				<when test="gender!='null'">
+					AND si.pgender= #{gender}
+				</when>
+			</choose>
+			<choose>
+				<when test="startTime !='null' and endTime !='null'">
+					AND  e.created_at between #{startTime} and #{endTime}
+				</when>
+			</choose>
+			<choose>
+				<when test="startAge !='null' and endAge!='null'">
+					AND  e.created_at between #{startage} and #{endage}
+				</when>
+			</choose>
+			<choose>
+				<when test="pPosition != 'null' ">
+					AND  si.pPosition= #{position }
+				</when>
+			</choose>
+		</where>
+
+	</select>
+
+	<!--
+   * @Description: 人员管理界面详情：对人员信息详情中，查询时针对pidcard和testNumber是否与数据库对应来进行返回数据
+   * @param null null: java.lang.String
+   * @return: SubjectInformation
+   * @Author: 杜浩翔
+   * @Date:  20:26
+   -->
+	<select id="findPerson" parameterType="java.lang.String" resultType="com.jeesite.modules.emotion.entity.EmotionResult">
+		SELECT *
+		FROM emotion_result
+		WHERE pidcard = #{pidcard}
+		<choose>
+			<when test="startDate !='null' and endDate!='null'">
+				AND  created_at between #{startDate} and #{endDate}
+			</when>
+		</choose>
+		<choose>
+			<when test="testNumber != ''">
+				AND test_number = #{testNumber}
+			</when>
+		</choose>
+	</select>
+
+	<!--	人员管理界面详细:统计信息，计算跟踪预警指数对应数量并返回;-->
+	<select id="findTrackingByPidcard" parameterType="java.lang.String" resultType="java.lang.Double">
+		SELECT tracking
+		FROM emotion_result
+		WHERE pidcard = #{pidcard}
+		ORDER BY created_at ASC; -- ASC表示按照升序排序，如果需要降序排序可使用 DESC
+	</select>
+
+	<!--人员管理界面详细:根据身份证对心理测评值按时间排序,返回最近测评值,根据身份证判定心理状态是否正常-->
+	<select id="findMentalStateByPidcard" parameterType="java.lang.String" resultType="com.jeesite.modules.emotion.entity.EmotionResult">
+		SELECT aggression_m, stress_m, tension_m, charm_m, regulation_m, depression_m, energy_m,fatigue,
+			   stress_status,aggression_status,tension_status,charm_status,regulation_status,depression_status,energy_status,fatigue_status
+		FROM emotion_result
+		WHERE pidcard = #{pidcard}
+		ORDER BY created_at ASC
+		LIMIT 1
+	</select>
+
+	<!--人员管理界面详细:根据身份证返回个体建模范围-->
+	<select id="findIndividualRangeByPidcard" parameterType="java.lang.String" resultType="com.jeesite.modules.subject.entity.SubjectInformation">
+		SELECT aggression_bmin,aggression_bmax,stress_bmin,stress_bmax,tension_bmin,tension_bmax,fatigue_bmin,fatigue_bmax,charm_bmin,charm_bmax,energy_bmin,charm_bmax,
+			   energy_bmin,energy_bmax,regulation_bmin,regulation_bmax,depression_bmin,depression_bmax
+		FROM emotion_result
+		WHERE pidcard = #{pidcard}
+	</select>
+
+	<!--	大屏显示：测试次数统计-->
+	<select id="countTestNumber" resultType="java.lang.Integer">
+		SELECT  COUNT(*) AS num_occurrences
+		FROM emotion_result e join subject_information si ON e.pidcard = si.pidcard
+		<where>
+			<choose>
+				<when test="type == 'part'">
+					si.pposition IN
+					<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+						#{sid}
+					</foreach>
+				</when>
+			</choose>
+			<choose>
+				<when test="size != 0">
+					AND e.test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+			<choose>
+				<when test="startTime != 'null' and endTime != 'null'">
+					AND e.created_at between #{startTime} and #{endTime}
+				</when>
+			</choose>
+		</where>
+		GROUP BY e.pidcard
+	</select>
+
+
+
+	<!--	大屏显示：部门统计-->
+	<select id="countPosition1" parameterType="java.lang.String" resultType="com.jeesite.modules.emotion.entity.PositionCount">
+		SELECT
+		COALESCE(COUNT(*), 0) AS testNumber,
+		COALESCE(SUM(CASE WHEN e.psychology_status = 0 THEN 1 ELSE 0 END),0) AS normalCount,
+		COALESCE(SUM(CASE WHEN e.psychology_status = 1 THEN 1 ELSE 0 END),0) AS mediumCount,
+		COALESCE(SUM(CASE WHEN e.psychology_status = 2 THEN 1 ELSE 0 END),0) AS followCount
+		FROM subject_information si join emotion_result e ON si.pidcard = e.pidcard
+		WHERE 1=1
+		<choose>
+			<when test="size != 0">
+				AND e.test_number IN
+				<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+					#{testNumber}
+				</foreach>
+			</when>
+		</choose>
+		<choose>
+			<when test="startTime != 'null' and endTime != 'null'">
+				AND si.created_at between #{startTime} and #{endTime}
+			</when>
+		</choose>
+		<choose>
+			<when test="positions != null and positions.size()>0">
+				AND	si.pposition IN
+				<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+					#{sid}
+				</foreach>
+			</when>
+		</choose>
+	</select>
+
+	<select id="countPosition2" parameterType="java.lang.String" resultType="com.jeesite.modules.emotion.entity.PositionCount">
+		SELECT
+		COALESCE(COUNT(*), 0) AS testNumber,
+		COALESCE(SUM(CASE WHEN e.psychology_status = 0 THEN 1 ELSE 0 END),0) AS normalCount,
+		COALESCE(SUM(CASE WHEN e.psychology_status = 1 THEN 1 ELSE 0 END),0) AS mediumCount,
+		COALESCE(SUM(CASE WHEN e.psychology_status = 2 THEN 1 ELSE 0 END),0) AS followCount
+		FROM subject_information si join emotion_result e ON si.pidcard = e.pidcard
+		WHERE  si.pposition=#{ppositions}
+		<choose>
+			<when test="size != 0">
+				AND e.test_number IN
+				<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+					#{testNumber}
+				</foreach>
+			</when>
+		</choose>
+		<choose>
+			<when test="startTime != 'null' and endTime != 'null'">
+				AND si.created_at between #{startTime} and #{endTime}
+			</when>
+		</choose>
+	</select>
+	<!--	大屏显示：任务统计-->
+	<select id="countTest" parameterType="java.lang.String" resultType="com.jeesite.modules.emotion.entity.TestCount">
+		SELECT
+		e.test_number_name as testName,
+		COALESCE(COUNT(*), 0) AS allCount,
+		COALESCE(SUM(CASE WHEN e.psychology_status = 0 THEN 1 ELSE 0 END),0) AS normalCount,
+		COALESCE(SUM(CASE WHEN e.psychology_status = 1 THEN 1 ELSE 0 END),0) AS mediumCount,
+		COALESCE(SUM(CASE WHEN e.psychology_status = 2 THEN 1 ELSE 0 END),0) AS followCount
+		FROM subject_information si join emotion_result e ON e.pidcard = si.pidcard
+		WHERE 1=1
+		<choose>
+			<when test="size != 0">
+				AND e.test_number IN
+				<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+					#{testNumber}
+				</foreach>
+			</when>
+		</choose>
+		<choose>
+			<when test="startTime != 'null' and endTime != 'null'">
+				AND e.created_at between #{startTime} and #{endTime}
+			</when>
+		</choose>
+		<choose>
+			<when test="type == 'part'">
+				and si.pposition IN
+				<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+					#{sid}
+				</foreach>
+			</when>
+		</choose>
+		GROUP BY e.test_number_name
+	</select>
+	<!--大屏显示 年龄预警-->
+	<select id="getPsychologyGroupByAge" resultType="com.jeesite.modules.emotion.entity.PsychologyStatus">
+		SELECT
+		COALESCE(count(*),0) as totalCount,
+		COALESCE(SUM(CASE WHEN e.psychology_status = 0 THEN 1 ELSE 0 END),0) AS normalCount,
+		COALESCE(SUM(CASE WHEN e.psychology_status = 1 THEN 1 ELSE 0 END),0) AS commonlyCount,
+		COALESCE(SUM(CASE WHEN e.psychology_status = 2 THEN 1 ELSE 0 END),0) AS concernCount
+		FROM emotion_result AS e LEFT JOIN subject_information AS s ON s.pidcard = e.pidcard
+		WHERE s.age between #{startAge} and #{endAge}
+			<choose>
+				<when test="type == 'part'">
+					and s.pposition IN
+					<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+						#{sid}
+					</foreach>
+				</when>
+			</choose>
+			<choose>
+				<when test="startTime != 'null' and endTime != 'null'">
+					AND e.created_at between #{startTime} and #{endTime}
+				</when>
+			</choose>
+			<choose>
+				<when test="size != 0">
+					AND e.test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+
+
+	</select>
+
+
+	<!--	大屏显示：综合指数统计-->
+	<!--    综合指数统计：综合心理状态-->
+	<select id="countNumberByPsychology" resultType="com.jeesite.modules.emotion.entity.PsychologyStatus">
+		SELECT
+		COALESCE(count(*),0) as totalCount,
+		COALESCE(SUM(CASE WHEN er.psychology_status = 0 THEN 1 ELSE 0 END),0) AS normalCount,
+		COALESCE(SUM(CASE WHEN er.psychology_status = 1 THEN 1 ELSE 0 END),0) AS commonlyCount,
+		COALESCE(SUM(CASE WHEN er.psychology_status = 2 THEN 1 ELSE 0 END),0) AS concernCount,
+		COALESCE(SUM(CASE WHEN er.psychology_status = 3 THEN 1 ELSE 0 END),0) AS untestCount
+		FROM
+		subject_information si
+		JOIN
+		emotion_result er ON si.pidcard = er.pidcard
+		<choose>
+			<when test="type == 'part'">
+				AND si.pposition IN
+				<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+					#{sid}
+				</foreach>
+			</when>
+		</choose>
+	</select>
+	<select id="countNumberByPsychology2" resultType="com.jeesite.modules.emotion.entity.PsychologyStatus">
+		SELECT
+		d.createdAt,
+		COALESCE(count(er.pidcard), 0) AS totalCount,
+		COALESCE(SUM(CASE WHEN er.psychology_status = 0 THEN 1 ELSE 0 END), 0) AS normalCount,
+		COALESCE(SUM(CASE WHEN er.psychology_status = 1 THEN 1 ELSE 0 END), 0) AS commonlyCount,
+		COALESCE(SUM(CASE WHEN er.psychology_status = 2 THEN 1 ELSE 0 END), 0) AS concernCount,
+		COALESCE(SUM(CASE WHEN er.psychology_status = 3 THEN 1 ELSE 0 END), 0) AS untestCount
+		FROM
+		(SELECT
+		DATE(CURDATE() - INTERVAL n DAY) AS createdAt
+		FROM
+		(SELECT 0 AS n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3
+		UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7
+		UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11
+		UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14) AS numbers
+		) AS d
+		LEFT JOIN
+		emotion_result er ON DATE(er.created_at) = d.createdAt
+		LEFT JOIN
+		subject_information si ON si.pidcard = er.pidcard
+		WHERE
+		d.createdAt >= CURDATE() - INTERVAL 15 DAY
+		<choose>
+			<when test="type == 'part'">
+				AND si.pposition IN
+				<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+					#{sid}
+				</foreach>
+			</when>
+		</choose>
+		<choose>
+			<when test="size != 0">
+				AND er.test_number IN
+				<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+					#{testNumber}
+				</foreach>
+			</when>
+		</choose>
+		GROUP BY
+		d.createdAt
+		ORDER BY
+		d.createdAt DESC
+	</select>
+
+
+	<!--	综合指数统计：跟踪预警指数-->
+	<select id="countTracking" resultType="com.jeesite.modules.emotion.entity.ZHTracking">
+		SELECT
+		COALESCE(count(*),0) as totalCount,
+		SUM(CASE WHEN er.alarm_status = 0 THEN 1 ELSE 0 END) AS unTrackingCount,
+		SUM(CASE WHEN er.alarm_status = 1 THEN 1 ELSE 0 END) AS lowCount,
+		SUM(CASE WHEN er.alarm_status = 2 THEN 1 ELSE 0 END) AS mediumCount,
+		SUM(CASE WHEN er.alarm_status = 3 THEN 1 ELSE 0 END) AS highCount
+		FROM
+		emotion_result er
+		JOIN
+		subject_information si ON er.pidcard = si.pidcard
+		<choose>
+			<when test="type == 'part'">
+				AND si.pposition IN
+				<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+					#{sid}
+				</foreach>
+			</when>
+		</choose>
+	</select>
+
+
+
+	<!-- 大屏显示：性别预警-->
+	<!--	2024-12-04-->
+	<select id="countNumberByGenderAndPsychology" resultType="com.jeesite.modules.emotion.entity.GenderWarning">
+		SELECT
+		p.pgender AS pgender,
+		COALESCE(SUM(CASE WHEN er.psychology_status = 0 THEN 1 ELSE 0 END), 0) AS normalCount,
+		COALESCE(SUM(CASE WHEN er.psychology_status = 1 THEN 1 ELSE 0 END), 0) AS attentionCount,
+		COALESCE(SUM(CASE WHEN er.psychology_status = 2 THEN 1 ELSE 0 END), 0) AS emphasisAttentionCount
+		FROM
+		(SELECT '男' AS pgender UNION ALL SELECT '女' AS pgender) p
+		LEFT JOIN
+		subject_information si ON p.pgender = si.pgender
+		LEFT JOIN
+		emotion_result er ON si.pidcard = er.pidcard
+		<choose>
+			<when test="type == 'part'">
+				AND si.pposition IN
+				<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+					#{sid}
+				</foreach>
+			</when>
+		</choose>
+		<choose>
+			<when test="size != 0">
+				AND er.test_number IN
+				<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+					#{testNumber}
+				</foreach>
+			</when>
+		</choose>
+		GROUP BY
+		p.pgender;
+	</select>
+	<!--
+	* @Description: 数据分析页面：根据建模跟踪等级返回相应人员详细名单
+	* @return:
+	* @Author: 杜浩翔
+	* @Update:
+	* @Date: 2024/4/27 14:26
+	-->
+	<select id="getInformationBasedOnTrackingLevel" resultType="com.jeesite.modules.subject.entity.EmotionSubject">
+		Select e.*,si.*
+		from emotion_result e left join subject_information si on e.pidcard = si.pidcard
+		<where>
+			<choose>
+				<when test="level == '1'.toString()">
+					e.tracking between 0 and 5
+				</when>
+				<when test="level == '2'.toString()">
+					e.tracking between 6 and 10
+				</when>
+				<when test="level == '3'.toString()">
+					e.tracking between 11 and 15
+				</when>
+				<when test="level == '4'.toString()">
+					e.tracking between 16 and 20
+				</when>
+				<when test="level == '5'.toString()">
+					e.tracking between 21 and 25
+				</when>
+			</choose>
+			<choose>
+				<when test="type == 'part'">
+					AND si.pposition IN
+					<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+						#{sid}
+					</foreach>
+				</when>
+			</choose>
+			<choose>
+				<when test="gender != 'null'">
+					AND si.pgender = #{gender}
+				</when>
+			</choose>
+			<choose>
+				<when test="startTime != 'null' and endTime != 'null'">
+					AND e.created_at between #{startTime} and #{endTime}
+				</when>
+			</choose>
+			<choose>
+				<when test="startAge != 'null' and endAge != 'null'">
+					AND e.created_at between #{startTime} and #{endTime}
+				</when>
+			</choose>
+			<choose>
+				<when test="size != 0">
+					AND e.test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+		</where>
+	</select>
+    <!--
+	* @Description: 从EmotionResult中删除vidoe-id这一行的数据
+	* @param null null: java.lang.String
+	* @Author: 杜浩翔
+	* @Date:  21:52
+	-->
+	<select id="deleteVideoIdFromEmotionResult" parameterType="java.lang.String" >
+		DELETE FROM emotion_result WHERE video_id = #{videoId}
+	</select>
+
+	<!--pdf导出数据-->
+
+	<select id="findDataOfPDF" parameterType="java.lang.String" resultType="com.jeesite.modules.subject.entity.EmotionSubject">
+		SELECT e.*,si.*
+		from emotion_result e left join subject_information si on e.pidcard= si.pidcard
+		<where>
+			e.video_id =#{videoId}
+		</where>
+	</select>
+	<select id="findDataOfPDFByPidCard" parameterType="java.lang.String" resultType="com.jeesite.modules.subject.entity.EmotionSubject">
+		SELECT e.*,si.*
+		from emotion_result e left join subject_information si on e.pidcard= si.pidcard
+		<where>
+			e.pidcard =#{pidCard}
+		</where>
+	</select>
+
+	<!--	数据分析界面总次数-->
+	<select id="findAllCount" resultType="java.lang.Integer">
+		SELECT COALESCE(COUNT(e.pidcard), 0) AS num
+		FROM emotion_result e left join subject_information si on e.pidcard= si.pidcard
+		<where>
+			<choose>
+				<when test="size != 0">
+					AND e.test_number IN
+					<foreach collection="testNumbers" item="testNumber" index="index" open="(" close=")" separator=",">
+						#{testNumber}
+					</foreach>
+				</when>
+			</choose>
+			<choose>
+				<when test="type == 'part'">
+					AND si.pposition IN
+					<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+						#{sid}
+					</foreach>
+				</when>
+			</choose>
+			<choose>
+				<when test="gender != 'null'">
+					AND si.pgender = #{gender}
+				</when>
+			</choose>
+			<choose>
+				<when test="startTime != 'null' and endTime != 'null'">
+					AND e.created_at between #{startTime} and #{endTime}
+				</when>
+			</choose>
+			<choose>
+				<when test="startAge != 'null' and endAge != 'null'">
+					AND si.age between #{startAge} and #{endAge}
+				</when>
+			</choose>
+		</where>
+	</select>
+
+	<!--  根据部门查找人员-->
+	<select id="findEPersonByDepartment" parameterType="java.lang.String"  resultType="java.lang.Integer">
+		SELECT
+		COALESCE(count(*),0) as testPerson
+		from emotion_result e left join subject_information si on e.pidcard= si.pidcard
+		WHERE
+		si.pposition IN
+		<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+			#{sid}
+		</foreach>
+	</select>
+
+	<select id="findSPersonByDepartment" parameterType="java.lang.String"  resultType="java.lang.Integer">
+		SELECT
+		COALESCE(count(*),0) as totalCount
+		from subject_information
+		WHERE
+		pposition IN
+		<foreach collection="positions" item="sid" index="index" open="(" close=")" separator=",">
+			#{sid}
+		</foreach>
+	</select>
+
+	<!--	总体导出的心里等级人数-->
+	<select id="selectLatestEmotionResultByLevel" resultType="java.lang.Integer">
+		SELECT COUNT(*) AS num
+		FROM (
+		SELECT er.*
+		FROM emotion_result er
+		INNER JOIN (
+		SELECT pidcard, MAX(created_at) AS latest_created_at
+		FROM emotion_result
+		WHERE pidcard IN (
+		SELECT pidcard
+		FROM subject_information
+		WHERE pposition IN
+		<foreach collection="positions" item="position" open="(" close=")" separator=",">
+			#{position}
+		</foreach>
+		)
+		GROUP BY pidcard
+		) latest ON er.pidcard = latest.pidcard AND er.created_at = latest.latest_created_at
+		) filtered_results
+		WHERE 1=1
+		<choose>
+			<when test="level == '1'.toString()">
+				AND filtered_results.psychology BETWEEN 0 AND 10
+			</when>
+			<when test="level == '2'.toString()">
+				AND filtered_results.psychology BETWEEN 11 AND 30
+			</when>
+			<when test="level == '3'.toString()">
+				AND filtered_results.psychology BETWEEN 31 AND 50
+			</when>
+			<when test="level == '4'.toString()">
+				AND filtered_results.psychology BETWEEN 51 AND 70
+			</when>
+			<when test="level == '5'.toString()">
+				AND filtered_results.psychology BETWEEN 71 AND 100
+			</when>
+		</choose>
+	</select>
+
+	<!--	5级人员详细信息-->
+	<select id="findDataByPsychology2" resultType="com.jeesite.modules.subject.entity.EmotionSubject">
+		SELECT er.*, si.*
+		FROM emotion_result er
+		INNER JOIN (
+		SELECT pidcard, MAX(created_at) AS latest_created_at
+		FROM emotion_result
+		WHERE pidcard IN (
+		SELECT pidcard
+		FROM subject_information
+		WHERE pposition IN
+		<foreach collection="positions" item="position" open="(" close=")" separator=",">
+			#{position}
+		</foreach>
+		)
+		GROUP BY pidcard
+		) latest ON er.pidcard = latest.pidcard AND er.created_at = latest.latest_created_at
+		LEFT JOIN subject_information si ON er.pidcard = si.pidcard
+		WHERE 1=1
+		<choose>
+			<when test="level == '1'.toString()">
+				AND er.psychology BETWEEN 0 AND 10
+			</when>
+			<when test="level == '2'.toString()">
+				AND er.psychology BETWEEN 11 AND 30
+			</when>
+			<when test="level == '3'.toString()">
+				AND er.psychology BETWEEN 31 AND 50
+			</when>
+			<when test="level == '4'.toString()">
+				AND er.psychology BETWEEN 51 AND 70
+			</when>
+			<when test="level == '5'.toString()">
+				AND er.psychology BETWEEN 71 AND 100
+			</when>
+		</choose>
+	</select>
+
+	<!--人员管理pdf导出数据-->
+
+	<select id="findDataOfPdfByPidCard" parameterType="java.lang.String" resultType="com.jeesite.modules.subject.entity.EmotionSubject">
+		SELECT e.*, si.*
+		FROM emotion_result e
+		LEFT JOIN subject_information si ON e.pidcard = si.pidcard
+		<where>
+			e.pidCard = #{pidCard}
+		</where>
+		ORDER BY e.created_at DESC
+		LIMIT 1
+	</select>
+<!--	批量删除-->
+	<delete id="deleteEmotionResultByVideoId" parameterType="java.lang.String">
+		DELETE FROM emotion_result WHERE video_id = #{videoId}
+	</delete>
+	<!--	树结构部门删除功能-->
+	<delete id="deleteByCompanyCode" parameterType="java.lang.String">
+		DELETE FROM js_sys_company
+		WHERE company_code = #{companyCode}
+	</delete>
+	<!--	树结构部门删除功能-->
+<!--	检查当前部门的上级部门有几个子部门-->
+	<select id="findParentDepartmentCode" parameterType="java.lang.String" resultType="java.lang.String">
+		SELECT parent_code
+		FROM js_sys_company
+		<where>
+			company_code = #{companyCode}
+		</where>
+	</select>
+
+	<select id="findChildDepartmentNumber" parameterType="java.lang.String" resultType="java.lang.Integer">
+		SELECT COUNT(company_code)
+		FROM js_sys_company
+		<where>
+			parent_code = #{parentCode}
+		</where>
+	</select>
+
+	<update id="upLeaf2">
+		update js_sys_company
+		set tree_leaf =1
+		<where>
+			company_code = #{companyCode}
+		</where>
+	</update>
+
+
+<!--	导出PDF，根据pidcard查询对应videoid-->
+	<select id="findVideoIdByPidCard" parameterType="java.lang.String" resultType="java.lang.String">
+		SELECT e.video_id
+		FROM emotion_result e
+		LEFT JOIN subject_information si ON e.pidcard = si.pidcard
+		<where>
+			e.pidCard = #{pidCard}
+		</where>
+	</select>
+
+	<select id="findTrackingByTime" parameterType="java.lang.String" resultType="com.jeesite.modules.emotion.entity.EmotionResult">
+		SELECT *
+		FROM
+			emotion_result
+		WHERE
+			pidCard = #{pidCard}
+		ORDER BY created_at ASC
+			LIMIT 5
+	</select>
+
+<!--查询Level1是否为最末级-->
+<!--	获取表里有几条数据，如果一条则把level1设置为最末级-->
+	<select id="findCompanyNmber" resultType="java.lang.Integer">
+		SELECT COUNT(*)
+		FROM js_sys_company
+	</select>
+
+	<update id="upLeaf">
+		update js_sys_company
+		set tree_leaf =1
+	</update>
+
+</mapper>
